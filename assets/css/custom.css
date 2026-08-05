@@ -1304,6 +1304,167 @@ a.contact-chip:hover {
 }
 
 /* ============================================================
+   12c. COOKIE CONSENT
+   ============================================================ */
+.cookie-consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(23, 154, 215, 0.16);
+  box-shadow: 0 -8px 28px rgba(2, 25, 41, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Keep scroll-top clear of the consent bar */
+body.cookie-banner-open .scroll-top {
+  bottom: calc(12px + var(--cookie-banner-height, 88px));
+}
+
+body.cookie-banner-open .scroll-top.active {
+  visibility: visible;
+}
+
+.cookie-consent.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cookie-consent.is-hiding {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.cookie-consent-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.cookie-consent-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cookie-consent-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  margin-top: 2px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #47C7F4 0%, #179AD7 55%, #006EA6 100%);
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.cookie-consent-title {
+  margin: 0 0 4px;
+  color: #021929;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cookie-consent-text {
+  margin: 0;
+  color: #5a7386;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 620px;
+}
+
+.cookie-consent-text a {
+  color: #179AD7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cookie-consent-text a:hover {
+  color: #006EA6;
+}
+
+.cookie-consent-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.cookie-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.cookie-btn-ghost {
+  background: #f3f9fd;
+  color: #021929;
+  border: 1px solid rgba(23, 154, 215, 0.2);
+}
+
+.cookie-btn-ghost:hover {
+  border-color: rgba(23, 154, 215, 0.4);
+  background: #eaf6fc;
+}
+
+.cookie-btn-primary {
+  background: linear-gradient(135deg, #47C7F4 0%, #179AD7 55%, #006EA6 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(23, 154, 215, 0.25);
+}
+
+.cookie-btn-primary:hover {
+  filter: brightness(1.05);
+  color: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .cookie-consent-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 16px 18px;
+    gap: 14px;
+  }
+
+  .cookie-consent-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cookie-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cookie-consent {
+    transition: none;
+  }
+}
+
+/* ============================================================
    13. SCROLL TOP BUTTON
    ============================================================ */
 .scroll-top {

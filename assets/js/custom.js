@@ -128,11 +128,107 @@
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
 
+  /**
+   * Cookie consent banner
+   * Stores choice in localStorage so analytics can be gated later.
+   */
+  const COOKIE_CONSENT_KEY = "sf_cookie_consent";
+
+  function getCookieConsent() {
+    try {
+      const raw = localStorage.getItem(COOKIE_CONSENT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCookieConsent(choice) {
+    const payload = { choice: choice, ts: Date.now() };
+    try {
+      localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(payload));
+    } catch (e) {
+      /* ignore storage failures */
+    }
+    document.documentElement.setAttribute("data-cookie-consent", choice);
+    window.dispatchEvent(new CustomEvent("sf-cookie-consent", { detail: payload }));
+  }
+
+  function privacyHref() {
+    const path = window.location.pathname || "";
+    if (path.endsWith("/privacy.html") || path.endsWith("privacy.html")) {
+      return "#cookies";
+    }
+    return "privacy.html#cookies";
+  }
+
+  function initCookieConsent() {
+    const existing = getCookieConsent();
+    if (existing && (existing.choice === "all" || existing.choice === "essential")) {
+      document.documentElement.setAttribute("data-cookie-consent", existing.choice);
+      return;
+    }
+
+    const banner = document.createElement("div");
+    banner.id = "cookieConsent";
+    banner.className = "cookie-consent";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-live", "polite");
+    banner.setAttribute("aria-label", "Cookie consent");
+    banner.innerHTML = `
+      <div class="cookie-consent-inner">
+        <div class="cookie-consent-copy">
+          <span class="cookie-consent-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+          <div>
+            <p class="cookie-consent-title">We use cookies</p>
+            <p class="cookie-consent-text">
+              Essential cookies keep the site working. Optional cookies help us understand traffic and improve Softformation.com.
+              See our <a href="${privacyHref()}">Privacy Policy</a>.
+            </p>
+          </div>
+        </div>
+        <div class="cookie-consent-actions">
+          <button type="button" class="cookie-btn cookie-btn-ghost" data-consent="essential">Essential only</button>
+          <button type="button" class="cookie-btn cookie-btn-primary" data-consent="all">Accept all</button>
+        </div>
+      </div>
+    `;
+
+    function syncBannerHeight() {
+      document.documentElement.style.setProperty(
+        "--cookie-banner-height",
+        `${banner.offsetHeight}px`
+      );
+    }
+
+    document.body.appendChild(banner);
+    document.body.classList.add("cookie-banner-open");
+    requestAnimationFrame(() => {
+      banner.classList.add("is-visible");
+      syncBannerHeight();
+    });
+    window.addEventListener("resize", syncBannerHeight);
+
+    banner.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-consent]");
+      if (!btn) return;
+      const choice = btn.getAttribute("data-consent");
+      saveCookieConsent(choice);
+      banner.classList.remove("is-visible");
+      banner.classList.add("is-hiding");
+      document.body.classList.remove("cookie-banner-open");
+      document.documentElement.style.removeProperty("--cookie-banner-height");
+      window.removeEventListener("resize", syncBannerHeight);
+      setTimeout(() => banner.remove(), 320);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initTechRotator();
     initAiCardReveal();
     initAiCardTilt();
     initHeroPresence();
     initFooterYear();
+    initCookieConsent();
   });
 })();
