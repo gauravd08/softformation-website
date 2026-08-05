@@ -1,0 +1,23 @@
+{
+  "name": "Softformation",
+  "short_name": "Softformation",
+  "description": "Full-stack software and AI solutions by Softformation.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#021929",
+  "theme_color": "#021929",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/img/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

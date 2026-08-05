@@ -170,19 +170,20 @@
 
   /**
    * Correct scrolling position upon page load for URLs containing hash links.
+   * Skip #hero / empty hashes so a normal visit always starts at the top.
    */
   window.addEventListener('load', function(e) {
-    if (window.location.hash) {
-      if (document.querySelector(window.location.hash)) {
-        setTimeout(() => {
-          let section = document.querySelector(window.location.hash);
-          let scrollMarginTop = getComputedStyle(section).scrollMarginTop;
-          window.scrollTo({
-            top: section.offsetTop - parseInt(scrollMarginTop),
-            behavior: 'smooth'
-          });
-        }, 100);
-      }
+    const hash = window.location.hash;
+    if (!hash || hash === '#' || hash === '#hero') return;
+    if (document.querySelector(hash)) {
+      setTimeout(() => {
+        let section = document.querySelector(hash);
+        let scrollMarginTop = getComputedStyle(section).scrollMarginTop;
+        window.scrollTo({
+          top: section.offsetTop - parseInt(scrollMarginTop),
+          behavior: 'smooth'
+        });
+      }, 100);
     }
   });
 
