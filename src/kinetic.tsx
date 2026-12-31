@@ -13,7 +13,7 @@ const works = [
   [
     "Intelligence",
     "AI agents",
-    "We build AI agents that read requests, check records and prepare actions for review.",
+    "We build AI agents that check records, resolve requests and bring your team in for approval.",
     "ai-agents",
   ],
   [
@@ -94,12 +94,22 @@ export default function Kinetic() {
         {failed && <div className="fallback" aria-hidden="true" />}
       </div>
       <div className="brief" key={name}>
-        <span className="code">AI + Software engineering</span>
+        <span className="code">Softformation engineering</span>
+        <h1>
+          {["AI agents", "Tasks", "Devices"][index]} that
+          <br />
+          <em>{["take action.", "run on cue.", "share data."][index]}</em>
+        </h1>
         <p>{description}</p>
-        <Link href={"/services/" + slug}>
-          Explore {title === "AI agents" ? title : title.toLowerCase()}{" "}
-          <ArrowUpRight size={18} />
-        </Link>
+        <div className="actions">
+          <Link href={"/services/" + slug}>
+            Explore {title === "AI agents" ? title : title.toLowerCase()}{" "}
+            <ArrowUpRight size={18} />
+          </Link>
+          <Link href="/work">
+            View projects <ArrowRight size={17} />
+          </Link>
+        </div>
       </div>
       <div className="selector">
         <span className="code" aria-live="polite">

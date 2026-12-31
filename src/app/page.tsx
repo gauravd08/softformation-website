@@ -36,7 +36,6 @@ export default function Home() {
   return (
     <>
       <section id="hero" className="showroom">
-        <h1>Softformation</h1>
         <Kinetic />
       </section>
       <section id="services" className="wrap spaceY">

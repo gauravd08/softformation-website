@@ -1,98 +1,104 @@
 import {
   WebGLRenderer,
   PerspectiveCamera,
-  Mesh,
+  Points,
   ShaderMaterial,
   Scene,
-  CatmullRomCurve3,
-  Vector3,
-  TubeGeometry,
+  BufferGeometry,
+  Float32BufferAttribute,
+  AdditiveBlending,
 } from "three";
 
-// Three closed paths sampled at equal arc intervals keep the surface details evenly spaced.
 function shell(mode: number) {
-  const points = Array.from({ length: 144 }, (_, i) => {
-    const t = (i * Math.PI) / 72,
-      { sin, cos } = Math;
-    if (mode === 1)
-      return new Vector3(2.12 * cos(t), 1.14 * sin(2 * t), 0.93 * sin(t));
-    if (mode === 2)
-      return new Vector3(1.73 * cos(t), 1.73 * sin(t), 1.08 * cos(4 * t + 0.5));
-    return new Vector3(
-      1.42 * sin(2 * t) + 0.78 * sin(t),
-      1.42 * cos(2 * t) - 0.78 * cos(t),
-      -0.86 * sin(3 * t),
-    );
-  });
-  const geo = new TubeGeometry(
-    new CatmullRomCurve3(points, true),
-    320,
-    [0.63, 0.63, 0.52][mode],
-    56,
-    true,
-  );
-  // Sculpt the circular tube into a twisting oval around its Frenet frame.
-  const pos = geo.attributes.position,
-    radial = new Vector3(),
-    axis = new Vector3();
-  for (let i = 0; i <= 320; i++) {
-    const ring = geo.parameters.path.getPointAt(i / 320);
-    const spin = (i * Math.PI * 4) / 320;
-    axis
-      .copy(geo.normals[i])
-      .multiplyScalar(Math.cos(spin))
-      .addScaledVector(geo.binormals[i], Math.sin(spin));
-    for (let j = 0; j <= 56; j++) {
-      const k = i * 57 + j;
-      radial.fromBufferAttribute(pos, k).sub(ring);
-      radial.addScaledVector(axis, -0.47 * radial.dot(axis)).add(ring);
-      pos.setXYZ(k, radial.x, radial.y, radial.z);
+  const vertices: number[] = [],
+    params: number[] = [];
+  const { sin, cos, PI } = Math;
+  let seed = 783;
+  function rand() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  for (let i = 0; i < 270; i++) {
+    const v = (i / 269) * PI,
+      count = Math.floor(510 * sin(v)) + 1;
+    for (let j = 0; j < count; j++) {
+      const u = (j / count) * 2 * PI;
+      let x = sin(v) * cos(u),
+        y = cos(v),
+        z = sin(v) * sin(u);
+      const wave =
+        sin(6 * x + 3 * z + sin(y * 7)) +
+        cos(5 * y - 4 * z) +
+        0.4 * sin(12 * y + 7 * z);
+      const r = 2.05 + 0.14 * wave + 0.015 * rand();
+      if (mode === 1) {
+        const ring = 1.8 + 0.68 * cos(v * 2);
+        x = ring * cos(u);
+        z = ring * sin(u);
+        y = 0.76 * sin(v * 2) + 0.44 * sin(3 * u);
+      } else if (mode === 2) {
+        x *= 2.45;
+        y *= 1.85;
+        z *= 1.95;
+        y += 0.23 * sin(9 * x + z);
+      } else {
+        x *= r;
+        y *= r;
+        z *= r;
+      }
+      vertices.push(x, y, z);
+      params.push(u / 6.283 + v * 0.15, rand(), 0);
     }
   }
-  geo.computeVertexNormals();
-  geo.center();
+  for (let i = 0; i < 16; i++) {
+    const angle = i * 0.39,
+      radius = 2.35 + rand() * 0.83;
+    for (let k = 0; k < 1200; k++) {
+      const u = (k / 1200) * 2 * PI,
+        a = radius * cos(u),
+        b = radius * sin(u);
+      vertices.push(
+        a * cos(angle) - b * 0.32 * sin(angle),
+        a * sin(angle) + b * 0.32 * cos(angle),
+        b * 0.95,
+      );
+      params.push(k / 1200 + i * 0.27, rand(), 1);
+    }
+  }
+  for (let i = 0; i < 3800; i++) {
+    vertices.push((rand() - 0.5) * 6, (rand() - 0.5) * 6, (rand() - 0.5) * 4);
+    params.push(rand(), rand(), 2);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.setAttribute("signal", new Float32BufferAttribute(params, 3));
   return geo;
 }
 const vertexShader = `
-varying vec3 vN,vView;
-varying vec2 vUv;
+uniform float phase,scalePx;
+attribute vec3 signal;
+varying vec3 tint;
 void main(){
-vUv=uv;
-vN=normalMatrix*normal;
-vec4 p=modelViewMatrix*vec4(position,1.);
-vView=-p.xyz;
-gl_Position=projectionMatrix*p;
+vec3 p=position;
+if(signal.z<.5)p*=1.+.04*sin(phase+3.*p.y+p.x);
+vec4 mv=modelViewMatrix*vec4(p,1.);
+gl_Position=projectionMatrix*mv;
+float front=smoothstep(-2.,2.,mv.z+10.65);
+float pulse=pow(.5+.5*cos(6.283*signal.x-phase*1.4),160.);
+float light=signal.y*signal.y;
+vec3 hue=mix(vec3(.045,.25,1.),vec3(.1,.96,1.),smoothstep(-1.9,1.3,p.y-p.x*.65));
+hue=mix(hue,vec3(.55,.18,1.),smoothstep(.1,2.6,p.x-p.y));
+float size=1.9+light;
+float power=(.21+.72*light)*(.17+front);
+if(signal.z>.5){size=1.65+3.*pulse;power=(.19+1.7*pulse)*(.38+front);}
+if(signal.z>1.5){size=1.+3.*light;power=light*.67*(1.-smoothstep(2.7,3.3,length(p))); }
+gl_PointSize=max(1.,size*scalePx*10.65/-mv.z);
+tint=(hue+vec3(.34)*pulse)*power;
 }`;
 const fragmentShader = `
-uniform float phase;
-varying vec3 vN,vView;
-varying vec2 vUv;
-float band(float x,float center,float width){
-return exp(-pow(abs((x-center)/width),2.0));}
-void main(){
-vec3 N=normalize(vN),V=normalize(vView);
-vec3 R=reflect(-V,N);
-float rim=1.-max(0.,dot(N,V));
-float angle=R.y+.27*R.x+.18*sin(4.*R.z+phase*.8);
-float u=vUv.x;
-float thread=40.*vUv.y+9.*u;float seam=fract(thread);
-float glint=.5+.5*cos(6.283185*(u*3.-phase*.21));
-float aa=max(.002,fwidth(thread));
-float cut=1.-smoothstep(.03,.03+aa,min(seam,1.-seam));
-float steel=smoothstep(-.03,.62,sin(12.56637*u+phase*.29)+.5*cos(6.28318*vUv.y));
-vec3 dark=mix(vec3(.012,.035,.19),vec3(.018,.044,.095),steel);
-vec3 mid=mix(vec3(.005,.19,.98),vec3(.43,.57,.78),steel);
-vec3 light=mix(vec3(.17,.87,1.),vec3(.95,.995,1.),steel);
-vec3 color=mix(dark,mid,.24+.7*smoothstep(-.28,.75,angle));
-color=mix(color,light,.89*band(angle,.69,.26)+.62*band(angle,-.43,.12));
-color*=1.-.8*band(angle,.12,.105);
-color+=vec3(.9,.96,1.)*(.85*band(angle,.31,.036)+.58*band(angle,-.63,.036)+.55*band(R.x,-.8,.085));
-color+=pow(rim,2.)*vec3(.48,.78,1.);
-color*=1.-cut*.22;
-color+=vec3(.61,.81,1.)*band(seam,.12,.071)*(.11+.37*glint)*(1.-smoothstep(.22,.9,aa));
-color+=vec3(.11,.38,.95)*pow(glint,18.)*.54;
-gl_FragColor=vec4(color,1.);
-}`;
+varying vec3 tint;
+void main(){float d=length(gl_PointCoord-.5);
+gl_FragColor=vec4(tint,1.-smoothstep(.02,.5,d));}`;
 export function renderModel(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   ready: () => void,
@@ -112,10 +118,13 @@ export function renderModel(
   const material = new ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { phase: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { scalePx: { value: 1 }, phase: { value: 0 } },
   });
   const shapes = [shell(0)];
-  const object = new Mesh(shapes[0], material);
+  const object = new Points(shapes[0], material);
   scene.add(object);
   let frame = 0,
     last = 0,
@@ -156,13 +165,14 @@ export function renderModel(
         yaw +
         0.51 * Math.sin(t * 0.58) +
         Math.PI * 2 * (progress * progress * (3 - 2 * progress)),
-      0.29 + t * 0.18 + scroll,
+      0.29 + t * 0.045 + scroll,
     );
     object.scale.setScalar(
       (1 - 0.83 * Math.pow(Math.sin(progress * Math.PI), 6)) *
         (1 + 0.1 * scroll),
     );
     material.uniforms.phase.value = t;
+    material.uniforms.scalePx.value = canvas.width / 800;
     renderer.render(scene, camera);
     if (first) {
       ready();
