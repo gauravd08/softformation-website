@@ -5,3 +5,5 @@ The header keeps the original SVG. Use Plus Jakarta Sans for display type and Ma
 The sculpture projects rings with a moving twist onto a canvas. Change the form with the two arrows. Pointer movement changes inclination. Pause and reduced-motion settings keep it still. Pause rendering outside the viewport or in a hidden tab. Scroll-linked transitions move content without reducing text contrast. Verify legibility at 375, 768 and 1440 pixels.
 
 The vehicle scene illustrates a scenario. It does not identify a client. The workflow runs locally with sample data.
+
+The animation uses a dedicated worker in public/field.js. Browsers without offscreen canvas show a static CSS fallback. Keep the main heading immediately visible.

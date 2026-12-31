@@ -289,7 +289,7 @@ footer {
     animation: lift 0.85s cubic-bezier(0.2, 0.75, 0.15, 1) backwards;
   }
   .intro h1 {
-    animation-delay: 0.08s;
+    animation: none;
   }
   .intro p {
     animation-delay: 0.16s;
@@ -439,4 +439,22 @@ footer {
   .intro .more {
     gap: 5px;
   }
+}
+.sculpture.still canvas {
+  background: repeating-radial-gradient(
+    ellipse at 50% 50%,
+    transparent 0 4px,
+    #6fe8ff 5px 5.5px,
+    transparent 6px 10px
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 22%,
+    black 50%,
+    transparent 93%
+  );
+  transform: translate(-50%, -50%) rotate(-40deg) scaleY(0.7);
+}
+.still .dial {
+  display: none;
 }
