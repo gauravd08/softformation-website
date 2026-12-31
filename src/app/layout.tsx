@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { origin, email, nav } from "@/site";
+import "./globals.css";
+export const metadata: Metadata = {
+  metadataBase: new URL(origin),
+  title: {
+    default: "Softformation | AI & Software Engineering",
+    template: "%s | Softformation",
+  },
+  description:
+    "AI agents, business automation, SaaS engineering and connected systems built by Softformation.",
+  openGraph: { siteName: "Softformation", images: ["/brand/og-cover.jpg"] },
+  twitter: { card: "summary_large_image" },
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const links = nav.map((n) => (
+    <Link key={n} href={"/" + n.toLowerCase()}>
+      {n}
+    </Link>
+  ));
+  return (
+    <html lang="en">
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <header>
+          <div className="wrap flex items-center justify-between">
+            <Link href="/">
+              <Image
+                src="/brand/Logo-V1.svg"
+                alt="Softformation"
+                width={159}
+                height={52}
+                unoptimized
+              />
+            </Link>
+            <nav className="hidden gap-8 lg:flex">{links}</nav>
+            <Link href="/contact" className="btn small">
+              Let’s talk <ArrowUpRight />
+            </Link>
+            <details className="lg:hidden">
+              <summary>Menu</summary>
+              <nav>{links}</nav>
+            </details>
+          </div>
+        </header>
+        <main id="main">{children}</main>
+        <footer>
+          <div className="wrap">
+            <div
+              id="contact"
+              className="flex flex-wrap justify-between gap-6 items-center"
+            >
+              <h2>What would you like to build?</h2>
+              <Link className="btn" href="/contact">
+                Start a conversation <ArrowUpRight />
+              </Link>
+            </div>
+            <div className="grid gap-8 sm:grid-cols-3">
+              <div>
+                <a href={"mailto:" + email}>{email}</a>
+                <p>
+                  Sector 63, Phase 9<br />
+                  Mohali, Punjab 160062, India
+                </p>
+              </div>
+              <div>{links}</div>
+              <div>
+                {[
+                  "engagement-models",
+                  "privacy",
+                  "terms",
+                  "cookies",
+                  "sitemap.xml",
+                ].map((k) => (
+                  <a key={k} className="capitalize" href={"/" + k}>
+                    {k.replace("-", " ")}
+                  </a>
+                ))}
+              </div>
+            </div>
+            © {new Date().getFullYear()} Softformation
+          </div>
+        </footer>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Softformation",
+              url: origin,
+              logo: origin + "/brand/Logo-V1.svg",
+              email,
+            }),
+          }}
+        />
+      </body>
+    </html>
+  );
+}

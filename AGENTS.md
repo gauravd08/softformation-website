@@ -1,0 +1,3 @@
+# Softformation engineering
+Protect main and production. Target revamp-2027 through reviewed feature PRs. No production merge, DNS, hosting changes, paid services or deployment without explicit approval. Keep the existing SVG and verified company information. Never publish client names, claims or screenshots without evidence and permission.
+Use App Router, server components by default, typed content, accessible controls and local fonts. Keep examples labeled. Avoid secrets in source and logs. Run npm ci, npm run lint, npm run typecheck, npm run build and npm test. Update docs when decisions change.

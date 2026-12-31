@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@font-face {
+  font-family: Inter;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Space;
+  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --ink: #061c30;
+  --blue: #006ea6;
+  --sky: #47c7f4;
+  --line: #d5e2ed;
+}
+body {
+  font:
+    16px/1.6 Inter,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+}
+.wrap {
+  width: min(89%, 1280px);
+  margin: auto;
+}
+h1,
+h2,
+h3 {
+  font-family: Space, Arial, sans-serif;
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.65rem, 5.7vw, 5.6rem);
+}
+h2 {
+  font-size: clamp(2rem, 3.7vw, 3.65rem);
+}
+h3 {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  letter-spacing: -0.035em;
+}
+p {
+  color: #455e73;
+  max-width: 62ch;
+  margin: 1rem 0;
+}
+a,
+button,
+summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+a:hover,
+summary:hover {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid #bf6300;
+  outline-offset: 5px;
+}
+.skip {
+  position: absolute;
+  top: -9rem;
+}
+.skip:focus {
+  top: 1rem;
+  background: white;
+  z-index: 20;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 5;
+  background: white;
+}
+header .wrap {
+  min-height: 88px;
+}
+header details nav {
+  position: absolute;
+  inset: 100% 0 auto;
+  background: white;
+  padding: 5vw;
+  box-shadow: 0 14px 20px #00183318;
+  display: grid;
+  gap: 1rem;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--blue);
+  color: white;
+  padding: 16px 23px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: #004a78;
+  color: white;
+}
+.btn svg {
+  width: 20px;
+}
+.small {
+  padding: 11px 18px;
+  font-size: 15px;
+}
+footer {
+  background: var(--ink);
+  color: white;
+  padding: 6vw 0 35px;
+}
+footer .grid {
+  padding: 44px 0;
+  margin: 44px 0;
+  border-block: 1px solid #ffffff35;
+}
+footer .grid a {
+  display: block;
+  padding: 3px 0;
+}
+footer p {
+  color: #bad0df;
+}
+footer a:hover {
+  color: var(--sky);
+}
+@media (max-width: 650px) {
+  header img {
+    width: 115px;
+  }
+  header .wrap {
+    min-height: 72px;
+  }
+  header .small {
+    font-size: 13px;
+    padding: 10px;
+    gap: 3px;
+  }
+  summary {
+    font-size: 14px;
+  }
+  footer {
+    padding-top: 54px;
+  }
+}
