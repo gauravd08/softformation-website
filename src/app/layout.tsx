@@ -1,3 +1,15 @@
+import localFont from "next/font/local";
+import { Menu } from "@/controls";
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--inter",
+});
+const space = localFont({
+  src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
+  variable: "--space",
+});
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     </Link>
   ));
   return (
-    <html lang="en">
+    <html lang="en" className={[inter.variable, space.variable].join(" ")}>
       <body>
         <a className="skip" href="#main">
           Skip to content
@@ -42,10 +54,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/contact" className="btn small">
               Let’s talk <ArrowUpRight />
             </Link>
-            <details className="lg:hidden">
-              <summary>Menu</summary>
-              <nav>{links}</nav>
-            </details>
+            <Menu>{links}</Menu>
           </div>
         </header>
         <main id="main">{children}</main>
@@ -71,6 +80,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div>{links}</div>
               <div>
                 {[
+                  "technologies",
                   "engagement-models",
                   "privacy",
                   "terms",
