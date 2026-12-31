@@ -1,13 +1,13 @@
 import localFont from "next/font/local";
 import { Menu } from "@/controls";
 const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--inter",
 });
 const space = localFont({
-  src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
-  weight: "300 700",
+  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
   variable: "--space",
 });
 import type { Metadata } from "next";
@@ -16,6 +16,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { origin, email, nav } from "@/site";
 import "./globals.css";
+import "./motion.css";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: {
@@ -29,8 +30,25 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   const links = nav.map((n) => (
-    <Link key={n} href={"/" + n.toLowerCase()}>
-      {n}
+    <Link
+      key={
+        n === "Services"
+          ? "Capabilities"
+          : n === "Work"
+            ? "Systems"
+            : n === "About"
+              ? "Studio"
+              : n
+      }
+      href={"/" + n.toLowerCase()}
+    >
+      {n === "Services"
+        ? "Capabilities"
+        : n === "Work"
+          ? "Systems"
+          : n === "About"
+            ? "Studio"
+            : n}
     </Link>
   ));
   return (
@@ -64,7 +82,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               id="contact"
               className="flex flex-wrap justify-between gap-6 items-center"
             >
-              <h2>What would you like to build?</h2>
+              <h2>Let’s build what’s next.</h2>
               <Link className="btn" href="/contact">
                 Start a conversation <ArrowUpRight />
               </Link>

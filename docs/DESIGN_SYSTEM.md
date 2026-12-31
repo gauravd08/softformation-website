@@ -1,4 +1,7 @@
-# Design system
+# Motion direction
 
-Use the editorial white hero, navy interactive demonstration and image-led industry section. Keep the SVG intact. Logo colors are #47C7F4, #179AD7 and #006EA6. Use #006EA6 for white-on-blue buttons. Use light blue highlights on navy and visible keyboard focus.
-Space Grotesk headings and Inter body use local variable fonts. Shared styles live in src/app/globals.css. Test at 375, 768 and 1440 pixels. Keep text readable without animation. The generated conveyor and vehicle images illustrate scenarios.
+The header keeps the original SVG. Use Plus Jakarta Sans for display type and Manrope for body text, both served locally. The canvas sits against #050812 with ice-blue highlights, outlined controls and a high-contrast primary action. Shared styles are in src/app/globals.css with the new theme in src/app/motion.css.
+
+The sculpture projects rings with a moving twist onto a canvas. Change the form with the two arrows. Pointer movement changes inclination. Pause and reduced-motion settings keep it still. Pause rendering outside the viewport or in a hidden tab. Scroll-linked transitions move content without reducing text contrast. Verify legibility at 375, 768 and 1440 pixels.
+
+The vehicle scene illustrates a scenario. It does not identify a client. The workflow runs locally with sample data.

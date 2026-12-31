@@ -19,7 +19,7 @@ export default function Workflow() {
   return (
     <section id="ai-services" className="flow">
       <div className="wrap text-center">
-        <span className="tag">Interactive example · Simulation</span>
+        <span className="tag">03 / Interactive simulation</span>
         <h2>Follow a customer request.</h2>
         <ol className="flex justify-between">
           {[Mail, BrainCircuit, UserCheck, Database].map((Icon, i) => (

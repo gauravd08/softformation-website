@@ -94,3 +94,22 @@ test("work filters, menu dismissal and cookie preference", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Current preference · All")).toBeVisible();
 });
+test("reduced motion and sculpture controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByLabel("Play motion")).toBeVisible();
+  const art = page.locator("canvas");
+  const before = await art.screenshot();
+  await page.getByLabel("Next form").click();
+  await expect(
+    page.getByText("02 / Automation", { exact: true }),
+  ).toBeVisible();
+  expect((await art.screenshot()).equals(before)).toBeFalsy();
+  await page.getByLabel("Play motion").click();
+  await page.getByLabel("Pause motion").click();
+  await page.getByLabel("Previous form").click();
+  await expect(
+    page.getByText("01 / Intelligence", { exact: true }),
+  ).toBeVisible();
+});
