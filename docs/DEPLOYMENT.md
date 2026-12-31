@@ -1,0 +1,5 @@
+# Deployment plan
+
+Use a Node 24 runtime. Static GitHub Pages cannot run the inquiry endpoint. No deployment is configured. Build with npm ci and npm run build, then serve with npm start behind TLS. Keep production DNS unchanged during review.
+Set INQUIRY_ORIGIN to the exact external HTTPS origin without a trailing slash. Set RESEND_API_KEY and INQUIRY_FROM through the hosting secret store only after sender verification. Without these the form returns 503. Only set TRUST_PROXY=true behind a gateway that overwrites X-Real-IP and blocks direct origin access. Otherwise all visitors share the same throttle. Add gateway rate limiting before launch.
+Leave SITE_PUBLIC unset on previews. For an explicitly approved release set SITE_PUBLIC=true at build and runtime. Check robots, canonical URLs, certificates, redirects, form receipt and provider bounce reporting. Keep logs free of request content. Retain the previous build and DNS values. Roll back traffic if inquiries or key pages fail, then verify the previous site.
