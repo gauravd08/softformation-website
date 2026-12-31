@@ -1,43 +1,64 @@
 "use client";
 import { useState } from "react";
-import {
-  Mail,
-  BrainCircuit,
-  UserCheck,
-  Database,
-  ArrowRight,
-} from "lucide-react";
-const labels = ["Email", "AI review", "Approval", "CRM"];
-const copy = [
-  "“Can I move my delivery to Friday?” A sample email arrives with order 407.",
-  "The agent matches order 407 and suggests Friday. A dispatcher must confirm the available slot.",
-  "The dispatcher checks the customer and delivery window. Approve the change to continue.",
-  "Order 407 now shows Friday. The approval and original message stay together in the activity log.",
+import { ArrowRight, Mail, ScanLine, UserCheck, Database } from "lucide-react";
+const steps = [
+  [
+    "Inbound email",
+    "Can I move my delivery to Friday?",
+    "Customer request · Order 407",
+    "Run example",
+  ],
+  [
+    "AI review",
+    "Order matched. Friday is available.",
+    "Proposed change · Awaiting approval",
+    "Review suggestion",
+  ],
+  [
+    "Human approval",
+    "Move delivery from Wednesday to Friday?",
+    "Dispatcher review · Slot reserved",
+    "Approve change",
+  ],
+  [
+    "CRM update",
+    "Friday delivery confirmed.",
+    "Order 407 · Change recorded",
+    "Run again",
+  ],
 ];
 export default function Workflow() {
-  const [step, set] = useState(0);
+  const [stage, set] = useState(0);
+  const Icon = [Mail, ScanLine, UserCheck, Database][stage];
   return (
-    <section id="ai-services" className="flow">
-      <div className="wrap text-center">
-        <span className="tag">03 / Interactive simulation</span>
-        <h2>Follow a customer request.</h2>
-        <ol className="flex justify-between">
-          {[Mail, BrainCircuit, UserCheck, Database].map((Icon, i) => (
-            <li key={i} aria-current={step === i ? "step" : undefined}>
-              <Icon />
-              {labels[i]}
-            </li>
-          ))}
-        </ol>
-        <p aria-live="polite">{copy[step]}</p>
-        <button className="btn" onClick={() => set((step + 1) % 4)}>
-          {
-            ["Run example", "Review suggestion", "Approve change", "Run again"][
-              step
-            ]
-          }{" "}
-          <ArrowRight />
-        </button>
+    <section id="ai-services" className="lab">
+      <div className="wrap">
+        <div>
+          <span className="signal">03 / Workflow simulation</span>
+          <h2>
+            One email.
+            <br />
+            Four steps.
+          </h2>
+          <ol>
+            {steps.map(([title], i) => (
+              <li key={title} aria-current={stage === i ? "step" : undefined}>
+                0{i + 1} &nbsp; {title}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="terminal">
+          <div aria-live="polite" key={stage}>
+            <Icon size={38} />
+            <p>{steps[stage][1]}</p>
+            <small>{steps[stage][2]}</small>
+          </div>
+          <button className="btn" onClick={() => set((stage + 1) % 4)}>
+            {steps[stage][3]}
+            <ArrowRight />
+          </button>
+        </div>
       </div>
     </section>
   );

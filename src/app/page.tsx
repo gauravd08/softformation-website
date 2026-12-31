@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
 import Kinetic from "@/kinetic";
 import Workflow from "@/workflow";
 import { group } from "@/content";
@@ -35,55 +35,50 @@ const areas = [
 export default function Home() {
   return (
     <>
-      <section className="stage" id="hero">
-        <div className="wrap theater">
-          <div className="intro">
-            <div className="signal">
-              <i /> AI & software engineering
-            </div>
-            <h1>
-              Software that
-              <br />
-              <em>thinks ahead.</em>
-            </h1>
-            <p>
-              We build AI agents, digital products and connected systems that
-              move work forward.
-            </p>
-            <div className="flex items-center gap-7 flex-wrap">
-              <Link className="btn" href="/contact">
-                Start a project <ArrowUpRight />
-              </Link>
-              <Link className="more" href="/work">
-                Explore work <ArrowRight />
-              </Link>
-            </div>
-          </div>
-          <Kinetic />
-          <a href="#services" className="scroll">
-            <ArrowDown />
-            Scroll to explore
-          </a>
-        </div>
+      <section id="hero" className="showroom">
+        <h1>Softformation</h1>
+        <Kinetic />
       </section>
-      <section className="wrap spaceY" id="services">
-        <div className="signal">01 / Capabilities</div>
+      <section id="services" className="wrap spaceY">
+        <div className="signal">01 / Engineering practice</div>
         <div className="duo">
           <h2>
-            What we build<span>.</span>
+            From the first request
+            <br />
+            to the last <em>handoff.</em>
           </h2>
           <Link href="/services" className="more">
-            All capabilities <ArrowUpRight />
+            All services <ArrowUpRight />
           </Link>
         </div>
-        {areas.map(([no, title, description, path]) => (
-          <Link className="area" key={no} href={"/services/" + path}>
-            <small>{no}</small>
-            <h3>{title}</h3>
-            <p>{description}</p>
-            <ArrowUpRight />
-          </Link>
-        ))}
+        <div className="practice">
+          {areas.map(([no, title, description, path]) => (
+            <Link className="area" key={no} href={"/services/" + path}>
+              <small>/ {no}</small>
+              <svg
+                aria-hidden="true"
+                viewBox="-105 -105 210 210"
+                className="glyph"
+              >
+                {Array.from({ length: 17 }, (_, i) => (
+                  <rect
+                    key={i}
+                    x={-60 + i * (no === "03" ? 3 : 0)}
+                    y={-60 + i * 0.9}
+                    rx={no === "01" ? 45 : no === "02" ? 12 : 1}
+                    width={120 - i * 2}
+                    height={120 - i * 2}
+                    transform={"rotate(" + i * Number(no) * 2.2 + ")"}
+                  />
+                ))}
+              </svg>
+              <h3>
+                {title} <ArrowUpRight />
+              </h3>
+              <p>{description}</p>
+            </Link>
+          ))}
+        </div>
       </section>
       <section id="portfolio" className="yard">
         <Image
@@ -95,9 +90,9 @@ export default function Home() {
         <div className="wrap">
           <span className="signal">02 / Automotive concept</span>
           <h2>
-            One vehicle.
+            On the road.
             <br />
-            Two signals.
+            Inside the bay.
           </h2>
           <p>
             Follow a vehicle from an outdoor lot into a service bay as Bluetooth
@@ -112,11 +107,9 @@ export default function Home() {
       <section id="about" className="wrap spaceY split">
         <div>
           <div className="signal">04 / Engineering notes</div>
-          <h2>
-            Inside the build<span>.</span>
-          </h2>
+          <h2>Field notes.</h2>
           <Link href="/about" className="more">
-            Meet Softformation <ArrowRight />
+            About the team <ArrowRight />
           </Link>
         </div>
         <List paths={group("insights").map(([p]) => p)} />

@@ -1,3 +1,4 @@
+import Print from "@/print";
 import Image from "next/image";
 import { Filter } from "@/controls";
 import { notFound } from "next/navigation";
@@ -38,7 +39,10 @@ export default async function Detail({ params }: Props) {
         <Link href={path.length > 1 ? "/" + path[0] : "/"} className="tag">
           ← {path.length > 1 ? hubs[path[0]] : "Home"}
         </Link>
-        <h1>{title}</h1>
+        <div className="headline">
+          <h1>{title}</h1>
+          <Print slug={key} />
+        </div>
         {path[0] === "work" && (
           <p>
             Design examples using sample scenarios. No client data or measured
