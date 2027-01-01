@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import dynamic from "next/dynamic";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
@@ -25,8 +26,17 @@ export default function Product() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  const playback = usePlayback(
+    "device demo",
+    () => {
+      expand((v) => !v);
+      rotate((v) => v + Math.PI * 0.42);
+      if (!open) toggle((v) => !v);
+    },
+    4400,
+  );
   return (
-    <section id="product" className="chapter reverse">
+    <section id="product" {...playback.hostProps} className="chapter reverse">
       <div className="chapterText">
         <span className="tag">04　/　Interactive 3D</span>
         <h2>
@@ -44,7 +54,12 @@ export default function Product() {
       <div className="demo">
         <div className="device" ref={host}>
           {ready ? (
-            <Device open={open} dark={dark} turn={turn} />
+            <Device
+              running={playback.running}
+              open={open}
+              dark={dark}
+              turn={turn}
+            />
           ) : (
             <svg viewBox="0 0 600 400" aria-hidden="true">
               {[80, 175, 270].map((y, i) => (
@@ -77,6 +92,7 @@ export default function Product() {
             </div>
           )}
         </div>
+        {playback.control}
       </div>
     </section>
   );

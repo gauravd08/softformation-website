@@ -7,29 +7,35 @@ function Assembly({
   open,
   dark,
   turn,
+  running,
 }: {
   open: boolean;
   dark: boolean;
   turn: number;
+  running: boolean;
 }) {
   const root = useRef<Group>(null),
     lid = useRef<Group>(null),
     base = useRef<Group>(null);
+  const drift = useRef(0);
   const invalidate = useThree((s) => s.invalidate);
-  useEffect(() => invalidate(), [open, dark, turn, invalidate]);
+  useEffect(() => invalidate(), [open, dark, turn, running, invalidate]);
   useFrame((_, dt) => {
     if (!root.current || !lid.current || !base.current) return;
     const f = matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 1
       : 1 - Math.exp(-Math.min(0.1, dt) * 7);
+    if (running) drift.current += Math.min(dt, 0.05) * 0.24;
+    const angle = turn + drift.current;
     const target = open ? 0.99 : 0.24;
     lid.current.position.y += (target - lid.current.position.y) * f;
     base.current.position.y = -lid.current.position.y;
-    root.current.rotation.y += (turn - root.current.rotation.y) * f;
+    root.current.rotation.y += (angle - root.current.rotation.y) * f;
     if (
+      running ||
       Math.abs(target - lid.current.position.y) +
-        Math.abs(turn - root.current.rotation.y) >
-      0.001
+        Math.abs(angle - root.current.rotation.y) >
+        0.001
     )
       invalidate();
   });
@@ -107,6 +113,7 @@ export default function Device(props: {
   open: boolean;
   dark: boolean;
   turn: number;
+  running: boolean;
 }) {
   return (
     <Canvas

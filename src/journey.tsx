@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -116,8 +117,15 @@ const stages = [
 ];
 export function Systems() {
   const [step, set] = useState(0);
+  const playback = usePlayback(
+    "API demo",
+    () => {
+      set((v) => (v + 1) % 4);
+    },
+    3900,
+  );
   return (
-    <section id="systems" className="chapter">
+    <section id="systems" {...playback.hostProps} className="chapter">
       <div className="chapterText">
         <span className="tag">05　/　Product engineering</span>
         <h2>
@@ -208,11 +216,14 @@ export function Systems() {
           </div>
         </div>
         <div className="readout">
-          <p aria-live="polite">{stages[step][1]}</p>
+          <p aria-live={playback.running ? "off" : "polite"}>
+            {stages[step][1]}
+          </p>
           <button className="pill" onClick={() => set((step + 1) % 4)}>
             {step === 3 ? "Restart" : "Next step"} <ArrowRight size={17} />
           </button>
         </div>
+        {playback.control}
       </div>
     </section>
   );
@@ -242,8 +253,15 @@ const pipeline = [
 ];
 export function Cloud() {
   const [phase, set] = useState(0);
+  const playback = usePlayback(
+    "deployment demo",
+    () => {
+      set((v) => (v >= 3 ? 0 : v + 1));
+    },
+    phase === 2 ? 6000 : 3900,
+  );
   return (
-    <section id="delivery" className="chapter reverse">
+    <section id="delivery" {...playback.hostProps} className="chapter reverse">
       <div className="chapterText">
         <span className="tag">Cloud &amp; DevOps　 /　 CI/CD simulation</span>
         <h2>
@@ -300,7 +318,9 @@ export function Cloud() {
         <small>
           0{phase + 1}　/　{pipeline[phase][0]}
         </small>
-        <p aria-live="polite">{pipeline[phase][1]}</p>
+        <p aria-live={playback.running ? "off" : "polite"}>
+          {pipeline[phase][1]}
+        </p>
         <div className="flex gap-4 mt-4">
           <button
             className="pill"
@@ -312,6 +332,7 @@ export function Cloud() {
             <button onClick={() => set(4)}>Fail health check</button>
           )}
         </div>
+        {playback.control}
       </div>
     </section>
   );

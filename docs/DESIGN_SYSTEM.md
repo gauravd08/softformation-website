@@ -26,3 +26,5 @@ The neural scene starts a simulated brief on entry for motion-enabled visitors. 
 Each engineering topic has an illustration in a shared atlas. The images are generated editorial art for illustration only. The service directory changes the image on keyboard focus or pointer entry. Smaller screens keep the text index and remove the sticky preview. Work entries show the delivery stage before the project name. Six projects include an interactive three-step explanation. Policy pages keep a single reading column.
 
 See the [service index](services.webp), [portfolio](portfolio.webp) and [bilingual publishing case](publishing.webp).
+
+Visible demos advance automatically. Visitors can pause or explore individual steps. Reduced motion starts in manual mode. Approval examples loop back to the beginning without making a decision for the visitor.

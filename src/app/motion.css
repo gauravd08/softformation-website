@@ -349,7 +349,7 @@
 .waves path {
   transform-box: fill-box;
   transform-origin: center;
-  animation: speak 0.76s ease-in-out 4 alternate;
+  animation: speak 0.76s ease-in-out infinite alternate;
 }
 @keyframes speak {
   to {
@@ -358,7 +358,7 @@
 }
 .pulse {
   stroke-dasharray: 42 600;
-  animation: route 1.6s linear 2;
+  animation: route 1.6s linear infinite;
 }
 @keyframes route {
   from {

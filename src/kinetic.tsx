@@ -75,6 +75,24 @@ export default function Kinetic() {
     };
   }, []);
   useEffect(() => art.current?.update(index, playing), [index, playing, ready]);
+  useEffect(() => {
+    if (!playing || failed) return;
+    const canvas = ref.current!;
+    let timer: number | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting)
+        timer = window.setInterval(() => {
+          if (!document.hidden && !document.activeElement?.closest("#hero"))
+            select((i) => (i + 1) % works.length);
+        }, 7800);
+    });
+    io.observe(canvas);
+    return () => {
+      io.disconnect();
+      clearInterval(timer);
+    };
+  }, [playing, failed]);
   const [name, title, description, slug] = works[index];
   return (
     <>
@@ -120,7 +138,7 @@ export default function Kinetic() {
           <ArrowDown size={20} />
         </a>
         <div className="selector">
-          <span aria-live="polite" className="code">
+          <span aria-live={playing ? "off" : "polite"} className="code">
             0{index + 1} / {name}
           </span>
           <div>

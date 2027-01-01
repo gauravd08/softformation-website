@@ -14,7 +14,7 @@ The table shows the isolated run after deferring mobile scroll code and limiting
 ## Coverage
 
 - Lint, type checking and production compilation passed.
-- Fourteen Playwright tests cover navigation, links, preview controls, redirects, forms, the workflow example, keyboard and pointer interactions, reduced motion and WebGL fallback. The axe checks cover four templates at 375 and 1440 pixels.
+- Fifteen Playwright tests cover hands-free playback, pause and resume, navigation, links, preview controls, redirects, forms, the workflow example, keyboard and pointer interactions, reduced motion and WebGL fallback. The axe checks cover four templates at 375 and 1440 pixels.
 - All 50 sitemap pages returned 200 in the local public build. No horizontal page overflow was detected at 320, 390, 768, 1024 or 1440 CSS pixels. The checks used emulated widths in Chromium. Physical devices and other engines remain unverified.
 - Tests check each page for a single main heading, canonical URL, matching social URL, unique description, organization data, applicable breadcrumb data and response headers. The preview disallows crawling and returns noindex. The public build allows content crawling and excludes /api/ in robots.txt.
 - A local mock checked recipient, reply address, rejection, retry identity and provider acceptance. Separate tests cover message retention, validation, the hidden spam field, oversized input, origin rejection and throttling. No live mail was sent.

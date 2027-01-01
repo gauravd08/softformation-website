@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import { useState } from "react";
 const flows: Record<string, string[][]> = {
   "vehicle-location": [
@@ -86,9 +87,14 @@ const flows: Record<string, string[][]> = {
 export default function Sequence({ slug }: { slug: string }) {
   const [step, set] = useState(0);
   const stages = flows[slug];
+  const playback = usePlayback(
+    "walkthrough",
+    () => set((v) => (v + 1) % 3),
+    6500,
+  );
   if (!stages) return null;
   return (
-    <section className="sequence">
+    <section className="sequence" {...playback.hostProps}>
       <h2>How it works</h2>
       <div>
         {stages.map(([name], i) => (
@@ -98,9 +104,10 @@ export default function Sequence({ slug }: { slug: string }) {
           </button>
         ))}
       </div>
-      <p key={step} aria-live="polite">
+      <p key={step} aria-live={playback.running ? "off" : "polite"}>
         {stages[step][1]}
       </p>
+      {playback.control}
     </section>
   );
 }

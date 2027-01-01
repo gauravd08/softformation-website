@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import { useEffect, useRef, useState } from "react";
 import {
   BrainCircuit,
@@ -79,28 +80,30 @@ export default function Network() {
   const scene = useRef({ progress: 1, angle: 0, active: 0, still: true });
   const [choice, pick] = useState(0),
     [step, set] = useState(-1),
-    [paused, pause] = useState(true),
     [failed, fail] = useState(false);
+  const playback = usePlayback(
+    "campaign",
+    () => {
+      const next = step >= 4 ? 0 : step + 1;
+      scene.current.angle = next === 1 ? -0.6 : next === 2 ? -0.94 : 0;
+      set(next);
+    },
+    step === -1 ? 900 : step === 4 ? 9000 : 3800,
+  );
+  const paused = !playback.running;
   const active = step < 0 ? choice : run[step][0];
   useEffect(() => {
     scene.current.active = active;
     scene.current.still = paused;
   }, [active, paused]);
   useEffect(() => {
-    if (step < 0 || step >= 4 || paused) return;
-    const id = setTimeout(() => set(step + 1), 3400);
-    return () => clearTimeout(id);
-  }, [step, paused]);
-  useEffect(() => {
     const c = ref.current!,
       el = stage.current!,
       media = matchMedia("(prefers-reduced-motion: reduce)");
     let dead = false,
       dispose = () => {},
-      kill = () => {},
-      started = false;
+      kill = () => {};
     const change = () => {
-      pause(media.matches);
       if (media.matches) {
         scene.current.progress = 1;
         el.style.setProperty("--on", "1");
@@ -145,10 +148,6 @@ export default function Network() {
                   "--on",
                   String(Math.min(1, Math.max(0.18, (p - 0.48) * 2.4))),
                 );
-                if (p > 0.93 && !started) {
-                  started = true;
-                  set((old) => (old === -1 ? 0 : old));
-                }
               },
             });
             kill = () => trigger.kill();
@@ -172,7 +171,7 @@ export default function Network() {
   const node = (i: number) => [i < 6 ? 22 : 78, (((i % 6) + 0.5) * 100) / 6];
   return (
     <section id="network" ref={stage}>
-      <div className="mind wrap">
+      <div className="mind wrap" {...playback.hostProps}>
         <span className="tag">Agentic AI　 /　 Interactive simulation</span>
         <h2>
           One goal. <em>Twelve agents.</em>
@@ -193,9 +192,10 @@ export default function Network() {
                 tabIndex={0}
                 aria-label="Drag or use arrow keys to reveal and rotate the brain. Home restores the portrait."
                 onContextMenu={(e) => e.preventDefault()}
-                onPointerDown={(e) =>
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                }
+                onPointerDown={(e) => {
+                  playback.manual();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
                 onPointerMove={(e) => {
                   if (e.currentTarget.hasPointerCapture(e.pointerId))
                     scene.current.angle += e.movementX * 0.01;
@@ -254,7 +254,7 @@ export default function Network() {
           ))}
         </div>
         <div className="cue">
-          <div aria-live="polite">
+          <div aria-live={playback.running ? "off" : "polite"}>
             <small>
               {step < 0
                 ? agents[choice][0]
@@ -285,9 +285,7 @@ export default function Network() {
                     ? "Approve draft"
                     : "Next handoff"}
             </button>
-            <button aria-pressed={paused} onClick={() => pause(!paused)}>
-              {paused ? "Animate" : "Pause scene"}
-            </button>
+            {playback.control}
           </div>
         </div>
       </div>

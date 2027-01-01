@@ -2,7 +2,10 @@ import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export function drive(canvas: HTMLCanvasElement, control: { stop: number }) {
+export function drive(
+  canvas: HTMLCanvasElement,
+  control: { stop: number; running: boolean },
+) {
   const gl = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -544,6 +547,10 @@ export function drive(canvas: HTMLCanvasElement, control: { stop: number }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0,
     progress = 0,
+    elapsed = 0,
+    from = 0,
+    destination = 0,
+    travelTime = 0,
     last = 0,
     visible = false,
     dirty = true;
@@ -562,26 +569,37 @@ export function drive(canvas: HTMLCanvasElement, control: { stop: number }) {
     if (!visible) return;
     frame = requestAnimationFrame(draw);
     const dt = Math.min(0.09, (now - last) / 1000);
-    if (!dirty && Math.abs(control.stop - progress) < 0.001) return;
+    if (control.stop !== destination) {
+      from = progress;
+      destination = control.stop;
+      travelTime = 0;
+      dirty = true;
+    }
+    if (!dirty && !control.running && progress === destination) return;
     if (!dirty && dt < 0.033) return;
     last = now;
     dirty = false;
-    progress +=
-      (control.stop - progress) *
-      (reduced.matches ? 1 : 1 - Math.exp(-dt * 2.25));
+    if (control.running) elapsed += dt;
+    travelTime += dt;
+    const u =
+      reduced.matches || !control.running
+        ? 1
+        : Math.min(1, travelTime / (destination === 0 ? 2.8 : 2.55));
+    progress =
+      u === 1 ? destination : from + (destination - from) * u * u * (3 - 2 * u);
     const x = 10 - progress * 10;
     car.position.x = mirror.position.x = x;
     wheels.forEach((w) => (w.rotation.z = -x / 0.372));
-    const theta = -0.97 + progress * 0.98;
+    const theta = -0.97 + progress * 0.98 + 0.095 * Math.sin(elapsed * 1.16);
     const dist = Math.max(7.63, 11.96 / camera.aspect);
     camera.position.set(
       x + Math.sin(theta) * dist,
-      1.48 + 0.69 * progress,
+      1.48 + 0.69 * progress + 0.16 * Math.sin(elapsed * 0.95),
       Math.cos(theta) * dist * 0.85,
     );
     camera.lookAt(x - 0.09, 0.56, 0);
     radar.scale.setScalar(
-      1.29 + (reduced.matches ? 0 : 0.13 * Math.sin(now * 0.003)),
+      1.29 + (reduced.matches ? 0 : 0.13 * Math.sin(elapsed * 3)),
     );
     mirror.children.forEach((o, i) => {
       o.rotation.copy(car.children[i].rotation);

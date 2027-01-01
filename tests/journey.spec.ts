@@ -86,3 +86,39 @@ test("portfolio narrative, service focus and contact topic", async ({
   await page.locator('.rows a[href="/services/cloud-devops"]').focus();
   await expect(page.locator(".directory aside .tile2")).toBeVisible();
 });
+test("hands-free demo loop and pause", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  for (const [selector, check] of [
+    ["#network", ".cue p"],
+    ["#ai-services", ".readout p"],
+    ["#voice", ".readout p"],
+    ["#tracking", ".readout p"],
+    ["#product", ".switch"],
+    ["#systems", ".readout p"],
+    ["#delivery", ".demo p"],
+  ]) {
+    const section = page.locator(selector);
+    await section.evaluate((n) => n.scrollIntoView({ block: "center" }));
+    const demo = selector === "#network" ? section.locator(".mind") : section;
+    await expect(demo).toHaveAttribute("data-playing", "true");
+    const sample = section.locator(check);
+    const first = await sample.innerText();
+    await expect
+      .poll(() => sample.innerText(), { timeout: 12000 })
+      .not.toBe(first);
+  }
+  const deployment = page.locator("#delivery");
+  await deployment
+    .getByRole("button", { name: "Pause deployment demo" })
+    .click();
+  const frozen = await deployment.locator(".demo p").innerText();
+  await page.waitForTimeout(4600);
+  await expect(deployment.locator(".demo p")).toHaveText(frozen);
+  await deployment
+    .getByRole("button", { name: "Play deployment demo" })
+    .click();
+  await expect
+    .poll(() => deployment.locator(".demo p").innerText(), { timeout: 9000 })
+    .not.toBe(frozen);
+});

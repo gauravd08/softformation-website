@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import { useState, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -9,8 +10,15 @@ const words = [
 ];
 export function Voice() {
   const [lang, set] = useState(0);
+  const playback = usePlayback(
+    "voice demo",
+    () => {
+      set((v) => 1 - v);
+    },
+    4800,
+  );
   return (
-    <section className="chapter reverse" id="voice">
+    <section className="chapter reverse" id="voice" {...playback.hostProps}>
       <div className="chapterText">
         <span className="tag">02　/　Generative AI</span>
         <h2>
@@ -72,7 +80,7 @@ export function Voice() {
           </g>
         </svg>
         <div className="readout">
-          <div aria-live="polite">
+          <div aria-live={playback.running ? "off" : "polite"}>
             <small>Sample caption　/　{lang ? "NL" : "EN"}</small>
             <p lang={lang ? "nl" : "en"}>{words[lang]}</p>
           </div>
@@ -84,16 +92,18 @@ export function Voice() {
             ))}
           </div>
         </div>
+        {playback.control}
       </div>
     </section>
   );
 }
-function Drive({ stop }: { stop: number }) {
+function Drive({ stop, running }: { stop: number; running: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null),
-    control = useRef({ stop });
+    control = useRef({ stop, running });
   useEffect(() => {
     control.current.stop = stop;
-  }, [stop]);
+    control.current.running = running;
+  }, [stop, running]);
   useEffect(() => {
     const canvas = ref.current!;
     let dead = false,
@@ -133,8 +143,15 @@ function Drive({ stop }: { stop: number }) {
 }
 export function Transit() {
   const [stop, set] = useState(0);
+  const playback = usePlayback(
+    "vehicle demo",
+    () => {
+      set((v) => (v + 1) % 3);
+    },
+    stop === 0 ? 3200 : 4400,
+  );
   return (
-    <section id="tracking" className="chapter">
+    <section id="tracking" {...playback.hostProps} className="chapter">
       <div className="chapterText">
         <span className="tag">03　/　Connected environments</span>
         <h2>
@@ -152,9 +169,9 @@ export function Transit() {
         </Link>
       </div>
       <div className="demo">
-        <Drive stop={stop} />
+        <Drive stop={stop} running={playback.running} />
         <div className="readout">
-          <div aria-live="polite">
+          <div aria-live={playback.running ? "off" : "polite"}>
             <small>Position simulation　/　0{stop + 1}</small>
             <p>
               {
@@ -171,6 +188,7 @@ export function Transit() {
             <ArrowRight size={16} />
           </button>
         </div>
+        {playback.control}
       </div>
     </section>
   );

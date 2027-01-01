@@ -1,4 +1,5 @@
 "use client";
+import { usePlayback } from "./playback";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -38,8 +39,15 @@ const nodes = [
 export default function Workflow() {
   const [stage, set] = useState(0);
   const active = [0, 1, 1, 2, 3];
+  const playback = usePlayback(
+    "order demo",
+    () => {
+      set((v) => (v === 0 ? 1 : v === 1 ? 2 : 0));
+    },
+    stage === 2 ? 8800 : 3400,
+  );
   return (
-    <section id="ai-services" className="chapter agent">
+    <section id="ai-services" {...playback.hostProps} className="chapter agent">
       <div className="chapterText">
         <span className="tag">01　/　Agent orchestration</span>
         <h2>
@@ -82,7 +90,7 @@ export default function Workflow() {
             )),
           )}
           <path d="M496 260H704" stroke="#6493ac" strokeDasharray="4 6" />
-          {stage > 0 && (
+          {stage >= 0 && (
             <path
               key={stage}
               className="pulse"
@@ -118,7 +126,11 @@ export default function Workflow() {
                   strokeWidth={r === 61 ? 4 : 1}
                 />
               ))}
-              <circle r="8" fill="white" />
+              <circle
+                className={stage === active[i] ? "litNode" : ""}
+                r="8"
+                fill="white"
+              />
               <text y={y === 410 ? 83 : -76} textAnchor="middle">
                 {label}
               </text>
@@ -126,7 +138,7 @@ export default function Workflow() {
           ))}
         </svg>
         <div className="readout">
-          <div aria-live="polite">
+          <div aria-live={playback.running ? "off" : "polite"}>
             <small>Simulation　/　{steps[stage][2]}</small>
             <p>{steps[stage][1]}</p>
           </div>
@@ -135,6 +147,7 @@ export default function Workflow() {
             <ArrowRight size={16} />
           </button>
         </div>
+        {playback.control}
       </div>
     </section>
   );

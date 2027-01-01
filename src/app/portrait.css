@@ -737,3 +737,79 @@ a:is(:hover, :focus-visible) .study > span {
 .article .catalog > h2.sr-only {
   margin: -1px;
 }
+.playback,
+.sequence button.playback {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--space);
+  color: #b7d1df;
+  padding: 10px 0;
+  width: fit-content;
+  border: 0;
+  min-height: 40px;
+  margin-left: auto;
+}
+.playback:hover {
+  color: #ffbe8a;
+}
+#tracking .playback {
+  margin-right: 6vw;
+}
+#tracking .demo {
+  background-position: center top;
+}
+#tracking .demo:has([data-ready]) {
+  background: #030a11;
+}
+[data-playing="false"]
+  :is(
+    .waves path,
+    .links path,
+    .pulse,
+    .deliveryLine,
+    .powered,
+    .processor,
+    .litNode
+  ) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .litNode {
+    animation: beat 1.7s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes beat {
+    50% {
+      transform: scale(1.65);
+      fill: #ffb677;
+    }
+  }
+  .powered .processor {
+    animation: liftChip 2.4s ease-in-out infinite;
+  }
+  @keyframes liftChip {
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+  .mind[data-playing="true"] .delegate[aria-pressed="true"] svg {
+    animation: pingAgent 2.1s ease-in-out infinite;
+  }
+  @keyframes pingAgent {
+    50% {
+      box-shadow:
+        0 0 25px #ff984a80,
+        0 0 0 9px #ff984a15;
+    }
+  }
+}
+[data-playing="false"] .powered .processor,
+[data-playing="false"] .litNode,
+[data-playing="false"] .waves path,
+[data-playing="false"] .deliveryLine,
+[data-playing="false"] .pulse,
+[data-playing="false"] .links path {
+  animation-play-state: paused;
+}
