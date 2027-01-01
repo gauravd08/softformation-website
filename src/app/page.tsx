@@ -1,121 +1,166 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Kinetic from "@/kinetic";
 import Workflow from "@/workflow";
-import { group } from "@/content";
-import { List } from "@/list";
+import { Voice, Transit } from "@/scenes";
+import Product from "@/product";
+import { Journey, Systems } from "@/journey";
 import { discovery } from "@/discovery";
-export const metadata = {
-  ...discovery(""),
-  title: { absolute: discovery("").title },
-};
-const areas = [
+const home = discovery("");
+export const metadata = { ...home, title: { absolute: home.title } };
+const examples = [
   [
-    "01",
-    "AI agents",
-    "Give a support team a second pair of hands. Read incoming requests, check records and draft actions for approval.",
-    "ai-agents",
+    "Delivered integration",
+    "Vehicle operations",
+    "A dealership team can pair a tracker with a vehicle, move it between accounts and locate it on a map. Indoor positioning is a separate pilot.",
+    "vehicle-location",
   ],
   [
-    "02",
-    "Automation",
-    "Connect orders, payments and delivery updates across the tools your team already uses.",
-    "business-automation",
+    "In development",
+    "Multilingual content studio",
+    "An approved script branches into Dutch and US English versions. Each account receives its own captions, covers and video files.",
+    "content-studio",
   ],
   [
-    "03",
-    "Digital products",
-    "Launch a SaaS product with account controls, subscription billing and room for new customers.",
-    "saas-development",
-  ],
-  [
-    "04",
-    "Connected devices",
-    "Turn GPS and Bluetooth signals into a live view of vehicles, equipment and inventory.",
-    "iot-development",
+    "Proof of concept",
+    "Agents at the service desk",
+    "An email triggers two independent checks. A dispatcher signs off before the workflow updates the customer record.",
+    "request-routing",
   ],
 ];
+const curve =
+  "M500 0 C500 400 975 310 975 820 S25 1360 25 2000 S975 2500 975 3140 S20 3620 20 4200 S500 4500 500 5000";
 export default function Home() {
   return (
     <>
+      <Journey />
       <section id="hero" className="showroom">
         <Kinetic />
       </section>
-      <section id="services" className="wrap spaceY">
-        <div className="signal">01 / Engineering practice</div>
-        <div className="duo">
-          <h2>
-            From the first request
-            <br />
-            to the last <em>handoff.</em>
-          </h2>
-          <Link href="/services" className="more">
+      <div id="services">
+        <svg
+          className="thread"
+          viewBox="0 0 1000 5000"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d={curve} />
+          <path d={curve} pathLength="1" className="trace" />
+        </svg>
+        <Workflow />
+        <Voice />
+        <Transit />
+        <Product />
+        <Systems />
+      </div>
+      <section className="cases wrap" id="portfolio">
+        <span className="tag">06　/　Selected engineering work</span>
+        <h2>
+          From the <em>field.</em>
+        </h2>
+        {examples.map(([status, title, description, path], i) => (
+          <Link className={"case c" + i} key={path} href={"/work/" + path}>
+            <div>
+              <small>{status}</small>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span className="under">
+                View illustrated scenario <ArrowUpRight />
+              </span>
+            </div>
+            <div className="plate" aria-hidden="true">
+              {i === 1 && (
+                <svg viewBox="0 0 580 300">
+                  {["EN", "NL"].map((language, j) => (
+                    <g
+                      key={language}
+                      transform={
+                        j
+                          ? "translate(294 20) rotate(8 80 126)"
+                          : "translate(146 28) rotate(-9 80 126)"
+                      }
+                    >
+                      <rect
+                        width="155"
+                        height="246"
+                        rx="9"
+                        fill={j ? "#a4eef4" : "#0d2947"}
+                        stroke="#82cfea"
+                      />
+                      <g fill={j ? "#093754" : "#c7feff"}>
+                        <text x="15" y="33" fontSize="12" letterSpacing="2">
+                          0{j + 1} / CUT
+                        </text>
+                        <text
+                          x="16"
+                          y="133"
+                          fontSize="97"
+                          style={{
+                            fontFamily: "var(--serif)",
+                            fontStyle: "italic",
+                          }}
+                        >
+                          {language}
+                        </text>
+                        {Array.from({ length: 39 }, (_, x) => {
+                          const h =
+                            Math.abs(
+                              Math.cos(x * 0.37 + j) * Math.sin(x * 0.52),
+                            ) *
+                              32 +
+                            3;
+                          return (
+                            <rect
+                              key={x}
+                              width="1.7"
+                              height={h * 2}
+                              x={x * 3.3 + 15}
+                              y={195 - h}
+                            />
+                          );
+                        })}
+                      </g>
+                    </g>
+                  ))}
+                </svg>
+              )}
+              {i === 2 && (
+                <svg viewBox="0 0 580 300">
+                  {Array.from({ length: 64 }, (_, n) => (
+                    <path
+                      key={n}
+                      d={`M-5 ${120 + n * 2} C160 ${n * 6 - 90} 180 ${400 - 5 * n} 297 150 S450 ${n * 5} 600 134`}
+                      stroke={n % 6 === 0 ? "#cdfaff" : "#2389c0"}
+                      fill="none"
+                    />
+                  ))}
+                </svg>
+              )}
+            </div>
+          </Link>
+        ))}
+      </section>
+      <section className="studio wrap" id="about">
+        <span className="tag">07　/　Working with Softformation</span>
+        <h2>
+          Start with one <em>workflow.</em>
+        </h2>
+        <p>
+          Bring the process that keeps slowing your team down. We’ll map the
+          handoffs, identify where software can help and agree on a first
+          release you can test.
+        </p>
+        <div>
+          <Link href="/services">
             All services <ArrowUpRight />
           </Link>
-        </div>
-        <div className="practice">
-          {areas.map(([no, title, description, path]) => (
-            <Link className="area" key={no} href={"/services/" + path}>
-              <small>/ {no}</small>
-              <svg
-                aria-hidden="true"
-                viewBox="-105 -105 210 210"
-                className="glyph"
-              >
-                {Array.from({ length: 17 }, (_, i) => (
-                  <rect
-                    key={i}
-                    x={-60 + i * (no === "03" ? 3 : 0)}
-                    y={-60 + i * 0.9}
-                    rx={no === "01" ? 45 : no === "02" ? 12 : 1}
-                    width={120 - i * 2}
-                    height={120 - i * 2}
-                    transform={"rotate(" + i * Number(no) * 2.2 + ")"}
-                  />
-                ))}
-              </svg>
-              <h3>
-                {title} <ArrowUpRight />
-              </h3>
-              <p>{description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section id="portfolio" className="yard">
-        <Image
-          src="/yard.webp"
-          fill
-          sizes="100vw"
-          alt="Illustration of a dealership lot seen from above"
-        />
-        <div className="wrap">
-          <span className="signal">02 / Automotive concept</span>
-          <h2>
-            On the road.
-            <br />
-            Inside the bay.
-          </h2>
-          <p>
-            Follow a vehicle from an outdoor lot into a service bay as Bluetooth
-            takes over from GPS.
-          </p>
-          <Link href="/work/vehicle-location" className="btn">
-            Explore the system <ArrowUpRight />
+          <Link href="/engagement-models">
+            Ways to work together <ArrowUpRight />
+          </Link>
+          <Link href="/insights">
+            Engineering notes <ArrowUpRight />
           </Link>
         </div>
-      </section>
-      <Workflow />
-      <section id="about" className="wrap spaceY split">
-        <div>
-          <div className="signal">04 / Engineering notes</div>
-          <h2>Field notes.</h2>
-          <Link href="/about" className="more">
-            About the team <ArrowRight />
-          </Link>
-        </div>
-        <List paths={group("insights").map(([p]) => p)} />
       </section>
     </>
   );

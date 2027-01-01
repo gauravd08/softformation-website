@@ -34,7 +34,7 @@ add(
   "services/ai-agents",
   "AI agents",
   "Give your team a way to act on incoming requests across email, internal documents and customer records.",
-  "An agent reads the request, retrieves allowed records and proposes an action. A permission check decides whether a person needs to approve it. Each change carries the original request ID.",
+  "An AI coordinator can act as a virtual CEO, routing requests to specialist agents in sales, operations and finance. Each agent retrieves only the records its role permits. A human approves sensitive decisions and every action carries the request ID.",
   "Replay representative requests against a sandbox. Check wrong-account matches, missing information and duplicate events before granting write access.",
   "work/request-routing",
 );

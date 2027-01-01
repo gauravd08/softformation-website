@@ -1,5 +1,11 @@
 export type Command =
-  | { type: "view"; visible: boolean; scroll: number; side: number }
+  | {
+      type: "view";
+      visible: boolean;
+      scroll: number;
+      side: number;
+      height: number;
+    }
   | { type: "rotate"; x: number; y: number }
   | { type: "mode"; index: number; play: boolean }
   | { type: "dispose" };
@@ -42,9 +48,13 @@ export async function prepare(
       type: "view",
       visible: visible && !document.hidden,
       scroll: Math.min(1, scrollY / innerHeight),
+      height: Math.min(
+        1400,
+        Math.round(canvas.clientHeight * Math.min(1.35, devicePixelRatio)),
+      ),
       side: Math.min(
-        1080,
-        Math.round(canvas.clientWidth * Math.min(1.6, devicePixelRatio)),
+        1920,
+        Math.round(canvas.clientWidth * Math.min(1.35, devicePixelRatio)),
       ),
     });
   }

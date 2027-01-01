@@ -9,6 +9,8 @@ import { group, pages } from "@/content";
 import { List } from "@/list";
 import legal from "@/legal.json";
 import { Contact, Preferences } from "@/forms";
+import { Voice, Transit } from "@/scenes";
+import Product from "@/product";
 import Workflow from "@/workflow";
 import { discovery } from "@/discovery";
 import { email, origin } from "@/site";
@@ -54,7 +56,16 @@ export default async function Detail({ params }: Props) {
           ← {path.length > 1 ? hubs[path[0]] : "Home"}
         </Link>
         <div className="headline">
-          <h1>{title}</h1>
+          <h1>
+            {title.includes(" ") ? (
+              <>
+                {title.slice(0, title.lastIndexOf(" "))}{" "}
+                <em>{title.slice(title.lastIndexOf(" ") + 1)}</em>
+              </>
+            ) : (
+              <em>{title}</em>
+            )}
+          </h1>
           <Print slug={key} />
         </div>
         {path[0] === "work" && (
@@ -124,7 +135,14 @@ export default async function Detail({ params }: Props) {
         )}
         {key === "cookies" && <Preferences />}
       </div>
-      {key === "work/request-routing" && <Workflow />}
+      {["work/request-routing", "services/ai-agents"].includes(key) && (
+        <Workflow />
+      )}
+      {["work/content-studio", "services/ai-content"].includes(key) && (
+        <Voice />
+      )}
+      {key === "services/iot-development" && <Transit />}
+      {key === "services/digital-experiences" && <Product />}
     </>
   );
 }

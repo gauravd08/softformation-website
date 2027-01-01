@@ -1,9 +1,14 @@
 import localFont from "next/font/local";
 import { Menu } from "@/controls";
 const sans = localFont({
-  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   weight: "100 900",
   variable: "--inter",
+});
+const italic = localFont({
+  src: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
+  variable: "--serif",
+  style: "italic",
 });
 const mono = localFont({
   src: "../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
@@ -35,21 +40,27 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     </Link>
   ));
   return (
-    <html lang="en" className={[sans.variable, mono.variable].join(" ")}>
+    <html
+      lang="en"
+      className={[sans.variable, mono.variable, italic.variable].join(" ")}
+    >
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
         <header>
           <div className="wrap flex items-center justify-between">
-            <Link href="/">
-              <Image
-                src="/brand/Logo-V1.svg"
-                alt="Softformation"
-                width={159}
-                height={52}
-                unoptimized
-              />
+            <Link className="brand" href="/">
+              <span>
+                <Image
+                  src="/brand/Logo-V1.svg"
+                  alt="Softformation"
+                  width={159}
+                  height={52}
+                  unoptimized
+                />
+              </span>
+              <b aria-hidden="true">Softformation</b>
             </Link>
             <nav className="hidden gap-8 lg:flex">{links}</nav>
             <Link href="/contact" className="btn small">
@@ -60,12 +71,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
         <main id="main">{children}</main>
         <footer>
+          <div className="horizon" aria-hidden="true" />
           <div className="wrap">
             <div
               id="contact"
               className="flex flex-wrap justify-between gap-6 items-center"
             >
-              <h2>What should we build?</h2>
+              <h2>
+                What will we <em>build?</em>
+              </h2>
               <Link className="btn" href="/contact">
                 Start a conversation <ArrowUpRight />
               </Link>

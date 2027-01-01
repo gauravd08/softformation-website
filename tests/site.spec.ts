@@ -94,7 +94,7 @@ test("work filters, menu dismissal and cookie preference", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Current preference · All")).toBeVisible();
 });
-test("reduced motion and sculpture controls", async ({ page }) => {
+test("reduced motion and terrain controls", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
@@ -145,9 +145,7 @@ test("content stays accessible without WebGL", async ({ page }) => {
     page.getByRole("link", { name: "Explore automation" }),
   ).toBeVisible();
 });
-test("animated scene responds to pointer rotation after pausing", async ({
-  page,
-}) => {
+test("animated scene responds to steering after pausing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const canvas = page.locator("canvas[data-rendered]");

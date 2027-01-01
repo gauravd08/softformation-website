@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Pause,
   Play,
-  MoveHorizontal,
+  ArrowDown,
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +13,7 @@ const works = [
   [
     "Intelligence",
     "AI agents",
-    "We build AI agents that check records, resolve requests and bring your team in for approval.",
+    "We engineer AI agents, connected products and the software that puts them to work.",
     "ai-agents",
   ],
   [
@@ -83,7 +83,7 @@ export default function Kinetic() {
           hidden={failed}
           ref={ref}
           tabIndex={0}
-          aria-label="3D sculpture. Drag or use left and right arrows to rotate."
+          aria-label="3D landscape. Drag or use left and right arrows to steer."
           onKeyDown={(e) => {
             if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
               e.preventDefault();
@@ -93,56 +93,60 @@ export default function Kinetic() {
         />
         {failed && <div className="fallback" aria-hidden="true" />}
       </div>
-      <div className="brief" key={name}>
-        <span className="code">Softformation engineering</span>
+      <div className="marquee">
+        <div className="eyebrow">
+          <i /> AI &amp; product engineering
+        </div>
         <h1>
-          {["AI agents", "Tasks", "Devices"][index]} that
-          <br />
-          <em>{["take action.", "run on cue.", "share data."][index]}</em>
+          <span>Intelligence</span> <em>in motion.</em>
         </h1>
-        <p>{description}</p>
-        <div className="actions">
+        <Link className="pill" href="/work">
+          Explore projects <ArrowUpRight size={18} />
+        </Link>
+      </div>
+      <div className="legend">
+        <div key={name} className="brief">
+          <p>{description}</p>
           <Link href={"/services/" + slug}>
             Explore {title === "AI agents" ? title : title.toLowerCase()}{" "}
-            <ArrowUpRight size={18} />
-          </Link>
-          <Link href="/work">
-            View projects <ArrowRight size={17} />
+            <ArrowUpRight size={16} />
           </Link>
         </div>
-      </div>
-      <div className="selector">
-        <span className="code" aria-live="polite">
-          0{index + 1} / {name}
-        </span>
-        <div>
-          <button
-            aria-label="Previous form"
-            onClick={() => select((index + 2) % 3)}
-          >
-            <ArrowLeft />
-          </button>
-          <button
-            aria-label="Next form"
-            onClick={() => select((index + 1) % 3)}
-          >
-            <ArrowRight />
-          </button>
-          {!failed && (
+        <a
+          className="descend"
+          href="#services"
+          aria-label="Explore capabilities"
+        >
+          <ArrowDown size={20} />
+        </a>
+        <div className="selector">
+          <span aria-live="polite" className="code">
+            0{index + 1} / {name}
+          </span>
+          <div>
             <button
-              aria-label={playing ? "Pause motion" : "Play motion"}
-              onClick={() => play(!playing)}
+              aria-label="Previous form"
+              onClick={() => select((index + 2) % 3)}
             >
-              {playing ? <Pause /> : <Play />}
+              <ArrowLeft />
             </button>
-          )}
+            <button
+              aria-label="Next form"
+              onClick={() => select((index + 1) % 3)}
+            >
+              <ArrowRight />
+            </button>
+            {!failed && (
+              <button
+                aria-label={playing ? "Pause motion" : "Play motion"}
+                onClick={() => play(!playing)}
+              >
+                {playing ? <Pause /> : <Play />}
+              </button>
+            )}
+          </div>
         </div>
       </div>
-      {!failed && (
-        <span className="hint code">
-          <MoveHorizontal size={19} /> Drag to rotate
-        </span>
-      )}
     </>
   );
 }
