@@ -13,19 +13,19 @@ const works = [
   [
     "Intelligence",
     "AI agents",
-    "One engineering team for web, mobile, SaaS and the AI agents that connect them.",
+    "We build web and mobile apps, cloud platforms and AI agents that automate everyday work.",
     "ai-agents",
   ],
   [
     "Automation",
     "Automation",
-    "Move an order from inbox to dispatch without entering it twice.",
+    "We connect email, CRM and billing systems so an order only needs to be entered once.",
     "business-automation",
   ],
   [
     "Connectivity",
     "Connected systems",
-    "Bring field devices, inventory and locations into a single live view.",
+    "We build GPS and Bluetooth tracking systems for vehicles, equipment and inventory.",
     "iot-development",
   ],
 ];
@@ -113,7 +113,7 @@ export default function Kinetic() {
       </div>
       <div className="marquee">
         <div className="eyebrow">
-          <i /> AI &amp; product engineering
+          <i /> Web · Mobile · SaaS · AI
         </div>
         <h1>
           <span>We build software.</span> <em>And the AI behind it.</em>

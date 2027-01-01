@@ -205,7 +205,7 @@
     background: linear-gradient(transparent 62%, #030a11d9 81%, #030a11);
   }
 }
-#services {
+#demonstrations {
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -619,5 +619,95 @@ main > .chapter .demo:before {
 @media (min-width: 761px) and (max-width: 1024px) {
   .marquee h1 {
     font-size: min(11.5vw, 13svh);
+  }
+}
+
+.expertise {
+  padding: clamp(64px, 7vw, 120px) 0 32px;
+  scroll-margin-top: 64px;
+}
+.scope,
+.practice h3,
+.expertise a {
+  display: flex;
+  align-items: center;
+}
+.scope {
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 3vw;
+  flex-wrap: wrap;
+}
+.scope em {
+  color: #b5c8de;
+}
+.expertise a {
+  width: fit-content;
+  gap: 7px;
+  color: #c2e7ff;
+  font-size: 15px;
+  min-height: 32px;
+}
+.expertise a svg {
+  width: 15px;
+  height: 15px;
+}
+.expertise a:hover,
+.expertise a:focus-visible,
+.practice small {
+  color: #ffb47e;
+}
+.practice {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 34fr 43fr 23fr;
+  gap: 4vw;
+  padding: clamp(23px, 2.2vw, 38px) 0;
+  align-items: start;
+}
+.practice:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.practice h3 {
+  gap: 1.4vw;
+  font-size: clamp(24px, 2.25vw, 42px);
+}
+.practice p {
+  font-size: clamp(16px, 1.15vw, 20px);
+}
+@media (max-width: 900px) {
+  .practice {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 12px 3vw;
+  }
+  .practice > div {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+  }
+  .practice h3 {
+    gap: 12px;
+  }
+  .scope {
+    margin-bottom: 28px;
+  }
+}
+@media (max-width: 640px) {
+  .practice {
+    display: flex;
+    flex-direction: column;
+  }
+  .scope {
+    gap: 10px;
+  }
+  .practice h3 {
+    font-size: 29px;
+  }
+  .practice > div {
+    gap: 0 16px;
+  }
+  .expertise a {
+    min-height: 38px;
   }
 }

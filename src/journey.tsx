@@ -53,7 +53,7 @@ export function Journey() {
               strokeDashoffset: 0,
               ease: "none",
               scrollTrigger: {
-                trigger: "#services",
+                trigger: "#demonstrations",
                 start: "top 74%",
                 end: "bottom 50%",
                 scrub: true,

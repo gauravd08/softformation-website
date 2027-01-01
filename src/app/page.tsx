@@ -1,3 +1,4 @@
+import Expertise from "@/expertise";
 import Print from "@/print";
 import Network from "@/network";
 import Link from "next/link";
@@ -51,7 +52,8 @@ export default function Home() {
       <section id="hero" className="showroom">
         <Kinetic />
       </section>
-      <div id="services">
+      <Expertise />
+      <div id="demonstrations">
         <Network />
         <svg
           className="thread"
