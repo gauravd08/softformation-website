@@ -1,13 +1,13 @@
 import localFont from "next/font/local";
 import { Menu } from "@/controls";
-const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   weight: "100 900",
   variable: "--inter",
 });
-const space = localFont({
-  src: "../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
-  weight: "300 700",
+const mono = localFont({
+  src: "../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--space",
 });
 import type { Metadata } from "next";
@@ -16,6 +16,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { origin, email, nav } from "@/site";
 import "./globals.css";
+import "./motion.css";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: {
@@ -30,11 +31,11 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   const links = nav.map((n) => (
     <Link key={n} href={"/" + n.toLowerCase()}>
-      {n}
+      {n === "Work" ? "Projects" : n}
     </Link>
   ));
   return (
-    <html lang="en" className={[inter.variable, space.variable].join(" ")}>
+    <html lang="en" className={[sans.variable, mono.variable].join(" ")}>
       <body>
         <a className="skip" href="#main">
           Skip to content
@@ -52,7 +53,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </Link>
             <nav className="hidden gap-8 lg:flex">{links}</nav>
             <Link href="/contact" className="btn small">
-              Let’s talk <ArrowUpRight />
+              Start a project <ArrowUpRight />
             </Link>
             <Menu>{links}</Menu>
           </div>
@@ -64,7 +65,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               id="contact"
               className="flex flex-wrap justify-between gap-6 items-center"
             >
-              <h2>What would you like to build?</h2>
+              <h2>What should we build?</h2>
               <Link className="btn" href="/contact">
                 Start a conversation <ArrowUpRight />
               </Link>

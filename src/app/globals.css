@@ -340,7 +340,7 @@ footer a:hover {
   list-style: disc;
   margin-left: 24px;
 }
-.article a:not(.btn) {
+.article a:not(.btn):not(.rows a) {
   color: #006191;
   text-decoration: underline;
   text-underline-offset: 4px;

@@ -1,63 +1,88 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import Kinetic from "@/kinetic";
 import Workflow from "@/workflow";
-import { List } from "@/list";
 import { group } from "@/content";
-export const metadata = { alternates: { canonical: "/" } };
+import { List } from "@/list";
+import { discovery } from "@/discovery";
+export const metadata = {
+  ...discovery(""),
+  title: { absolute: discovery("").title },
+};
+const areas = [
+  [
+    "01",
+    "AI agents",
+    "Give a support team a second pair of hands. Read incoming requests, check records and draft actions for approval.",
+    "ai-agents",
+  ],
+  [
+    "02",
+    "Automation",
+    "Connect orders, payments and delivery updates across the tools your team already uses.",
+    "business-automation",
+  ],
+  [
+    "03",
+    "Digital products",
+    "Launch a SaaS product with account controls, subscription billing and room for new customers.",
+    "saas-development",
+  ],
+  [
+    "04",
+    "Connected devices",
+    "Turn GPS and Bluetooth signals into a live view of vehicles, equipment and inventory.",
+    "iot-development",
+  ],
+];
 export default function Home() {
   return (
     <>
-      <section id="hero" className="wrap hero">
-        <div>
-          <span className="tag">AI & software engineering</span>
-          <h1>
-            AI that works
-            <br /> with your <span>software.</span>
-          </h1>
-          <p>
-            We build AI agents, automate operations and connect the software
-            your team uses every day.
-          </p>
-          <div className="flex flex-wrap gap-6 items-center">
-            <Link className="btn" href="/contact">
-              Discuss a project <ArrowUpRight />
-            </Link>
-            <Link className="more" href="/work">
-              Explore our work <ArrowRight />
-            </Link>
-          </div>
-        </div>
-        <Image
-          src="/system.webp"
-          width={1254}
-          height={1254}
-          sizes="(min-width: 900px) 48vw, 90vw"
-          fetchPriority="high"
-          loading="eager"
-          alt="Illustration of a sorting line connected by digital signals"
-        />
+      <section id="hero" className="showroom">
+        <Kinetic />
       </section>
-      <section id="services" className="pale">
-        <div className="wrap split">
-          <div>
-            <span className="tag">Capabilities</span>
-            <h2>What slows your team down?</h2>
-            <Link className="more" href="/services">
-              All services <ArrowRight />
+      <section id="services" className="wrap spaceY">
+        <div className="signal">01 / Engineering practice</div>
+        <div className="duo">
+          <h2>
+            From the first request
+            <br />
+            to the last <em>handoff.</em>
+          </h2>
+          <Link href="/services" className="more">
+            All services <ArrowUpRight />
+          </Link>
+        </div>
+        <div className="practice">
+          {areas.map(([no, title, description, path]) => (
+            <Link className="area" key={no} href={"/services/" + path}>
+              <small>/ {no}</small>
+              <svg
+                aria-hidden="true"
+                viewBox="-105 -105 210 210"
+                className="glyph"
+              >
+                {Array.from({ length: 17 }, (_, i) => (
+                  <rect
+                    key={i}
+                    x={-60 + i * (no === "03" ? 3 : 0)}
+                    y={-60 + i * 0.9}
+                    rx={no === "01" ? 45 : no === "02" ? 12 : 1}
+                    width={120 - i * 2}
+                    height={120 - i * 2}
+                    transform={"rotate(" + i * Number(no) * 2.2 + ")"}
+                  />
+                ))}
+              </svg>
+              <h3>
+                {title} <ArrowUpRight />
+              </h3>
+              <p>{description}</p>
             </Link>
-          </div>
-          <List
-            paths={[
-              "services/business-automation",
-              "services/ai-voice-agents",
-              "services/saas-development",
-              "services/iot-development",
-            ]}
-          />
+          ))}
         </div>
       </section>
-      <Workflow />
       <section id="portfolio" className="yard">
         <Image
           src="/yard.webp"
@@ -66,80 +91,29 @@ export default function Home() {
           alt="Illustration of a dealership lot seen from above"
         />
         <div className="wrap">
-          <span className="tag">System example / Automotive</span>
+          <span className="signal">02 / Automotive concept</span>
           <h2>
-            Where is
+            On the road.
             <br />
-            the vehicle?
+            Inside the bay.
           </h2>
           <p>
-            Follow a vehicle from an outdoor lot into a service bay with GPS and
-            Bluetooth tracking.
+            Follow a vehicle from an outdoor lot into a service bay as Bluetooth
+            takes over from GPS.
           </p>
           <Link href="/work/vehicle-location" className="btn">
             Explore the system <ArrowUpRight />
           </Link>
         </div>
       </section>
-      <section className="wrap blockspace">
-        <span className="tag">Industry expertise</span>
-        <h2>Find your industry.</h2>
-        <div className="industries">
-          {group("industries").map(([key, v]) => (
-            <Link key={key} href={"/" + key}>
-              {v.title} <ArrowUpRight />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section id="about" className="pale">
-        <div className="wrap split">
-          <div>
-            <span className="tag">Our approach</span>
-            <h2>Start with a real task.</h2>
-            <Link className="more" href="/about">
-              About Softformation <ArrowRight />
-            </Link>
-          </div>
-          <div>
-            <h3>01 / Map the process</h3>
-            <p>
-              Follow a request across teams and tools. Identify where it stalls
-              and agree on what improvement looks like.
-            </p>
-            <h3>02 / Build a working version</h3>
-            <p>
-              Connect the smallest useful workflow. Test with representative
-              data and review exceptions with the people handling them.
-            </p>
-            <h3>03 / Roll out in stages</h3>
-            <p>
-              Measure accuracy, speed and cost. Expand only when the results
-              justify the next step.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="wrap blockspace">
-        <span className="tag">Technology & delivery</span>
-        <h2>Build with the tools you already use.</h2>
-        <p>
-          From React and Node.js to AWS, MQTT and AI model APIs, we choose
-          integrations around your existing systems and operating costs.
-        </p>
-        <div className="flex flex-wrap gap-6">
-          <Link className="more" href="/technologies">
-            Our technology <ArrowRight />
-          </Link>
-          <Link className="more" href="/engagement-models">
-            Ways to work together <ArrowRight />
-          </Link>
-        </div>
-      </section>
-      <section className="wrap split blockspace">
+      <Workflow />
+      <section id="about" className="wrap spaceY split">
         <div>
-          <span className="tag">Insights</span>
-          <h2>Engineering decisions.</h2>
+          <div className="signal">04 / Engineering notes</div>
+          <h2>Field notes.</h2>
+          <Link href="/about" className="more">
+            About the team <ArrowRight />
+          </Link>
         </div>
         <List paths={group("insights").map(([p]) => p)} />
       </section>

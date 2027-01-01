@@ -1,3 +1,4 @@
+import Print from "@/print";
 import Image from "next/image";
 import { Filter } from "@/controls";
 import { notFound } from "next/navigation";
@@ -9,7 +10,8 @@ import { List } from "@/list";
 import legal from "@/legal.json";
 import { Contact, Preferences } from "@/forms";
 import Workflow from "@/workflow";
-import { email } from "@/site";
+import { discovery } from "@/discovery";
+import { email, origin } from "@/site";
 type Props = { params: Promise<{ path: string[] }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -17,14 +19,8 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }: Props) {
   const key = (await params).path.join("/");
-  return {
-    title: titles[key],
-    description:
-      pages[key]?.summary ||
-      titles[key] +
-        " at Softformation. Explore AI, software engineering and connected systems.",
-    alternates: { canonical: "/" + key },
-  };
+  if (!Object.hasOwn(titles, key)) notFound();
+  return discovery(key);
 }
 export default async function Detail({ params }: Props) {
   const path = (await params).path,
@@ -34,11 +30,33 @@ export default async function Detail({ params }: Props) {
   if (!Object.hasOwn(titles, key)) notFound();
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              "",
+              ...(path.length > 1 ? [path[0]] : []),
+              key,
+            ].map((slug, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: slug ? titles[slug] : "Home",
+              item: origin + "/" + slug,
+            })),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="wrap blockspace article">
         <Link href={path.length > 1 ? "/" + path[0] : "/"} className="tag">
           ← {path.length > 1 ? hubs[path[0]] : "Home"}
         </Link>
-        <h1>{title}</h1>
+        <div className="headline">
+          <h1>{title}</h1>
+          <Print slug={key} />
+        </div>
         {path[0] === "work" && (
           <p>
             Design examples using sample scenarios. No client data or measured

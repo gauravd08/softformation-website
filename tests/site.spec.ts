@@ -94,3 +94,76 @@ test("work filters, menu dismissal and cookie preference", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Current preference · All")).toBeVisible();
 });
+test("reduced motion and sculpture controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByLabel("Play motion")).toBeVisible();
+  const art = page.locator("canvas");
+  const before = await art.screenshot();
+  await page.getByLabel("Next form").click();
+  await expect(
+    page.getByText("02 / Automation", { exact: true }),
+  ).toBeVisible();
+  expect((await art.screenshot()).equals(before)).toBeFalsy();
+  await page.getByLabel("Play motion").click();
+  await page.getByLabel("Pause motion").click();
+  await page.getByLabel("Previous form").click();
+  await expect(
+    page.getByText("01 / Intelligence", { exact: true }),
+  ).toBeVisible();
+});
+test("WebGL scene draws a persistent mesh and responds to the keyboard", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const canvas = page.locator("canvas[data-rendered]");
+  await expect(canvas).toBeVisible();
+  const snapshot = () =>
+    canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL().length);
+  await expect.poll(snapshot).toBeGreaterThan(50000);
+  const before = await snapshot();
+  await canvas.press("ArrowRight");
+  await expect.poll(snapshot).not.toEqual(before);
+});
+test("content stays accessible without WebGL", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(
+      HTMLCanvasElement.prototype,
+      "transferControlToOffscreen",
+      { value: undefined },
+    );
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: () => null,
+    });
+  });
+  await page.goto("/");
+  await expect(page.locator(".fallback")).toBeVisible();
+  await page.getByRole("button", { name: "Next form" }).click();
+  await expect(
+    page.getByRole("link", { name: "Explore automation" }),
+  ).toBeVisible();
+});
+test("animated scene responds to pointer rotation after pausing", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const canvas = page.locator("canvas[data-rendered]");
+  await expect(canvas).toBeVisible();
+  await page.getByLabel("Pause motion").click();
+  await page.waitForTimeout(450);
+  const bounds = await canvas.boundingBox();
+  if (!bounds) throw Error("Missing scene bounds");
+  const x = bounds.x + bounds.width / 2,
+    y = bounds.y + bounds.height / 2;
+  const first = await canvas.screenshot();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 95, y - 60, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => first.equals(await canvas.screenshot()))
+    .toBeFalsy();
+});
