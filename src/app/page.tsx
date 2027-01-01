@@ -1,10 +1,11 @@
+import Network from "@/network";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Kinetic from "@/kinetic";
 import Workflow from "@/workflow";
 import { Voice, Transit } from "@/scenes";
 import Product from "@/product";
-import { Journey, Systems } from "@/journey";
+import { Journey, Systems, Cloud } from "@/journey";
 import { discovery } from "@/discovery";
 const home = discovery("");
 export const metadata = { ...home, title: { absolute: home.title } };
@@ -27,6 +28,18 @@ const examples = [
     "An email triggers two independent checks. A dispatcher signs off before the workflow updates the customer record.",
     "request-routing",
   ],
+  [
+    "In development",
+    "Twelve departments, one AI office",
+    "Company boundaries, spending limits and human decisions govern which actions an agent can take.",
+    "department-platform",
+  ],
+  [
+    "Delivered migration phase",
+    "A bilingual newsroom",
+    "English and French articles move from Umbraco to Sanity with editorial review of Azure AI suggestions.",
+    "publishing",
+  ],
 ];
 const curve =
   "M500 0 C500 400 975 310 975 820 S25 1360 25 2000 S975 2500 975 3140 S20 3620 20 4200 S500 4500 500 5000";
@@ -38,6 +51,7 @@ export default function Home() {
         <Kinetic />
       </section>
       <div id="services">
+        <Network />
         <svg
           className="thread"
           viewBox="0 0 1000 5000"
@@ -52,6 +66,7 @@ export default function Home() {
         <Transit />
         <Product />
         <Systems />
+        <Cloud />
       </div>
       <section className="cases wrap" id="portfolio">
         <span className="tag">06　/　Selected engineering work</span>
@@ -65,10 +80,16 @@ export default function Home() {
               <h3>{title}</h3>
               <p>{description}</p>
               <span className="under">
-                View illustrated scenario <ArrowUpRight />
+                Explore project <ArrowUpRight />
               </span>
             </div>
             <div className="plate" aria-hidden="true">
+              {i === 4 && (
+                <div className="press">
+                  <hr />
+                  <small>English　　 Français</small>
+                </div>
+              )}
               {i === 1 && (
                 <svg viewBox="0 0 580 300">
                   {["EN", "NL"].map((language, j) => (
@@ -143,12 +164,12 @@ export default function Home() {
       <section className="studio wrap" id="about">
         <span className="tag">07　/　Working with Softformation</span>
         <h2>
-          Start with one <em>workflow.</em>
+          Meet your <em>engineering team.</em>
         </h2>
         <p>
-          Bring the process that keeps slowing your team down. We’ll map the
-          handoffs, identify where software can help and agree on a first
-          release you can test.
+          Work directly with our engineers in Mohali, India. We’ll map your
+          first release, build it across web, mobile and cloud, and hand over
+          the code and operating notes to your team.
         </p>
         <div>
           <Link href="/services">

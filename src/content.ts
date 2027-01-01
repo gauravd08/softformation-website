@@ -225,7 +225,7 @@ add(
 add(
   "work/vehicle-location",
   "Where is the vehicle?",
-  "Illustrative system design for finding a vehicle across a dealership lot and indoor service bays.",
+  "Delivered · VIN and IMEI pairing, account transfers and outdoor map tracking. Indoor service bay positioning is a separate pilot.",
   "A VIN links to a GPS tracker and BLE tag. Outdoor reports supply coordinates. Indoor gateways send tag observations through MQTT. A zone estimate uses recent signals and expires when data goes stale. The operator sees the source and time of each observation.",
   "Walk a known route through the lot and workshop. Record zone accuracy, transition delay and time spent searching. Treat ambiguous observations as uncertain.",
   "insights/gps-and-ble",
@@ -233,7 +233,7 @@ add(
 add(
   "work/request-routing",
   "From inbox to CRM",
-  "An illustrative support workflow for resolving a delivery change without losing the original message.",
+  "Proof of concept · A support workflow for resolving a delivery change without losing the original message.",
   "An agent classifies the email and retrieves the order. The operator verifies the proposed change. An idempotent API call writes the approved note and records who approved it.",
   "Track the correction rate, manual handling time and duplicate writes. Route unmatched requests to a human queue.",
   "services/ai-agents",
@@ -241,7 +241,7 @@ add(
 add(
   "work/content-studio",
   "One script, multiple languages",
-  "An illustrative content studio for producing localized video and carousel variations.",
+  "In development · A production workflow for Dutch and US English video and carousel variations with Google Drive delivery.",
   "An approved script creates language-specific render jobs. Each version goes through editorial review on a phone. Approved files, captions and covers are copied to the correct account folder. Publishing remains a separate decision.",
   "Compare turnaround time, revision count and cost per accepted asset. Check consent and usage rights before creating media.",
   "services/ai-content",
@@ -288,3 +288,86 @@ add(
   "For AI workflows we evaluate retrieval, tool permissions and usage costs across providers. For hardware, test MQTT delivery, BLE coverage and GPS freshness in the field. AWS, Docker and Nginx support deployment when the project calls for them.",
   "services/technology-consulting",
 );
+add(
+  "work/department-platform",
+  "An AI office for multiple companies",
+  "In development · How can a team delegate tasks to AI departments while keeping company data and spending separate?",
+  "The test environment separates companies and roles. Two-step sign-in, access logs, budget limits and an emergency stop give operators control. The AI CEO design routes work across twelve departments.",
+  "Test cross-company access, revoked permissions and budget exhaustion before granting a department access to external tools.",
+  "services/enterprise-ai",
+);
+add(
+  "work/publishing",
+  "One newsroom, two languages",
+  "Delivered migration phase · Editors needed to move English and French articles from Umbraco while retaining control over publication.",
+  "Next.js presents articles from Sanity. An editor can request Azure AI tag suggestions and review them alongside the bilingual content. Member authentication is a separate planned phase.",
+  "Compare source and destination slugs, translation links, article images and metadata. Review tag suggestions in both languages.",
+  "services/web-development",
+);
+add(
+  "work/tag",
+  "A closer look at the tracker",
+  "Interactive concept · A product buyer needs to understand how a compact tracker fits together.",
+  "React Three Fiber renders the enclosure and electronics as independent parts. Separate the layers, change the finish and rotate the assembly to inspect it.",
+  "Check scale and materials against approved product drawings before using a model in a catalogue.",
+  "services/digital-experiences",
+);
+const archive = [
+  [
+    "knowledge",
+    "Enterprise knowledge assistant",
+    "How can staff verify an answer against a company policy?",
+    "Search permission-filtered documents with LangChain and give an OpenAI model the relevant passages. Link each answer to its source.",
+    "Test conflicting policies and questions with no supporting passage.",
+    "ai-development",
+  ],
+  [
+    "tenants",
+    "Multi-tenant SaaS",
+    "Several customers share an application but need separate users, data and plans.",
+    "Resolve membership on the server and scope API requests, database queries and background jobs to that customer.",
+    "Try the same record identifier with two different customer accounts.",
+    "saas-development",
+  ],
+  [
+    "hub",
+    "Agent workflow hub",
+    "Sales teams copy notes between email and their CRM.",
+    "Use MCP tools to find the matching account and prepare an update. Show the operator the exact change before writing.",
+    "Replay a request after a timeout and check for duplicate notes.",
+    "business-automation",
+  ],
+  [
+    "portal",
+    "Patient portal",
+    "Patients need one place to manage appointments and view documents.",
+    "Connect a responsive web portal to scheduling and document APIs with role-based access and an audit trail.",
+    "Check revoked access, shared devices and appointment conflicts.",
+    "web-development",
+  ],
+  [
+    "payments",
+    "Mobile finance app",
+    "A dropped connection leaves a customer unsure whether a transfer finished.",
+    "Keep an operation identifier on the phone and retrieve the server’s status before retrying.",
+    "Disconnect after confirmation and compare the receipt with the underlying transaction.",
+    "mobile-development",
+  ],
+  [
+    "commerce",
+    "Commerce concierge",
+    "Shoppers need product advice that reflects available inventory.",
+    "Retrieve catalogue details and query live stock before presenting options. Forward exceptions to support.",
+    "Test unavailable variants and price changes during checkout.",
+    "ai-agents",
+  ],
+];
+for (const [slug, title, problem, design, check, service] of archive)
+  add(
+    "work/" + slug,
+    title,
+    "Representative scenario · " + problem,
+    design,
+    check,
+    "services/" + service,
+  );

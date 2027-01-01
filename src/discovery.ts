@@ -6,7 +6,7 @@ const summaries: Record<string, string> = {
     "Explore Softformation’s AI agents, workflow automation, SaaS development and connected device engineering services.",
   industries:
     "See how Softformation approaches software and automation challenges across industries.",
-  work: "Explore illustrative software projects with sample workflows, design decisions and technical trade-offs.",
+  work: "Explore delivered work, projects in development and engineering concepts across AI, publishing, SaaS and connected vehicles.",
   insights:
     "Read practical engineering guides on building and operating AI agents, software platforms and connected systems.",
   contact:

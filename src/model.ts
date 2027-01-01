@@ -14,112 +14,39 @@ import {
 } from "three";
 import type { Command } from "./sculpture";
 
-// A logarithmic depth grid concentrates detail in the near banks of the valley.
-function valley() {
-  const geo = new PlaneGeometry(2, 2, 460, 300);
-  const p = geo.attributes.position;
-  let seed = 55;
-  const values = Float32Array.from(
-    { length: 65536 },
-    () => (seed = (seed * 16807) % 2147483647) / 2147483647,
-  );
-  function noise(x: number, y: number) {
-    const i = Math.floor(x),
-      j = Math.floor(y);
-    const sample = (a: number, b: number) =>
-      values[(a & 255) + ((b & 255) << 8)];
-    const mix = (a: number, b: number, t: number) =>
-      a + (b - a) * t * t * (3 - 2 * t);
-    return mix(
-      mix(sample(i, j), sample(i + 1, j), x - i),
-      mix(sample(i, j + 1), sample(i + 1, j + 1), x - i),
-      y - j,
-    );
-  }
-  for (let i = 0; i < p.count; i++) {
-    const d = 1.55 * Math.pow(64, 0.5 + 0.5 * p.getY(i)),
-      x = p.getX(i) * d * 1.7;
-    const s = Math.abs(x / d),
-      dist = Math.max(0, s - 0.11);
-    let h = 0;
-    for (let j = 0, f = 0.18; j < 8; j++, f *= 2.04)
-      h += Math.abs(noise(x * f + 21, d * f) - 0.5) * Math.pow(0.52, j);
-    const amp =
-      Math.min(0.51, dist * 0.84) * Math.min(1, Math.max(0, (d - 2) * 0.16));
-    p.setXYZ(i, x, -1.1 + d * amp * (h + 0.09), -d);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
 const header = `
 uniform float time,travel,mode;
 uniform vec2 aim;
 float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-vec3 ice(float t){return mix(vec3(.025,.5,.96),vec3(.32,1.,.96),t);}
-`;
+ `;
 const sky =
   header +
   `
 varying vec2 v;
-uniform float aspect;
 void main(){
- vec2 p=(v-.5)*vec2(aspect,1.);
- p.y+=.13-travel*.12;
- p.x+=aim.x*.026;
- float grain=hash(gl_FragCoord.xy);
- float k=length(p*vec2(.42,1.));
- vec3 col=vec3(.008,.026,.053)+vec3(.045,.21,.34)*exp(-k*5.);
- col+=vec3(.18,.55,.68)*exp(-abs(p.y)*18.-abs(p.x)*1.5);
- col+=vec3(.94,.95,.98)*exp(-length(p*vec2(.42,2.))*12.);
- vec2 grid=p*180.;
- float star=hash(floor(grid));
- col+=smoothstep(.985,1.,star)*exp(-length(fract(grid)-.5)*9.)*(.6+.3*sin(time+star*900.));
- float radius=length(p);
- float ring=abs(radius-.458);
- col+=vec3(.12,.43,.62)*(.38*exp(-ring*430.)+.18*exp(-ring*30.))*(1.-smoothstep(.06,.4,p.y));
- col+=(grain-.5)*.033;
- gl_FragColor=vec4(col,1.);
-}`;
-const earth =
-  header +
-  `
-varying vec3 world,n;
-void main(){
- float z=-world.z;
- float x=world.x/z;
- float grit=hash(gl_FragCoord.xy);
- vec3 N=normalize(n);
- float lighting=max(0.,dot(N,normalize(vec3(-sign(x),.15,-1.))));
- float mist=1.-exp(-.019*z);
- vec3 col=vec3(.008,.03,.055)+vec3(.055,.24,.38)*pow(lighting,3.)*(.45+grit);
- float grain=(grit-.5)*.036;
- col+=vec3(.018,.065,.1)*smoothstep(.82,.99,abs(N.y));
- col=mix(col,vec3(.09,.35,.51),mist*.86);
- col+=vec3(.35,.72,.85)*mist*mist*exp(-abs(x)*3.);
- col+=vec3(.22,.47,.53)*exp(-abs(world.y/z)*20.-abs(x)*6.);
- float nearBank=exp(-abs(x)*6.);
- col+=vec3(.015,.12,.16)*nearBank*max(0.,1.-z*.09)*grit;
- gl_FragColor=vec4(col+grain,1.);
+ vec3 col=mix(vec3(.47,.73,.88),vec3(.954,.977,.99),smoothstep(.22,.95,v.y));
+ col+=.15*exp(-6.*length(v-vec2(.32,.56)));
+ gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)*.025,1.);
 }`;
 const ribbon =
   header +
   `
+varying vec3 point;
 varying vec2 v;
 void main(){
- float s=v.x;float k=v.y;
- float u=k*63.;
- float thread=abs(fract(u)-.5);
- float id=floor(u);
- float speed=.3+.24*hash(vec2(id,12.));
- float signal=fract(s*1.35+time*speed+hash(vec2(id,4.)));
- float crest=pow(signal,11.);
- float edge=smoothstep(.0,.24,k)*smoothstep(0.,.19,1.-k);
- float width=1.-smoothstep(.025,.08+fwidth(u)*.55,thread);
- float current=.18+.72*pow(.5+.5*cos(21.*k+7.*s-time*.6),4.);
- float energy=edge*(.22+current+1.9*crest);
- vec3 color=ice(.55+.42*cos(10.*k+time*.18+mode));
- color+=vec3(.8,1.,1.)*crest;
- gl_FragColor=vec4(color*energy*(width+.10),1.);
+ vec3 n=normalize(cross(dFdx(point),dFdy(point)));
+ vec3 r=reflect(normalize(point-cameraPosition),n);
+ float u=r.y*.76+r.x*.41+.13*sin(r.z*5.+time*.29)+.21*sin(v.y*19.+mode);
+ vec3 c=mix(vec3(.009,.052,.138),vec3(.016,.32,.71),smoothstep(-.77,.16,u));
+ c=mix(c,vec3(.35,.87,1.),smoothstep(.15,.55,u));
+ c=mix(c,vec3(.94,.96,1.),smoothstep(.55,.83,u));
+ c+=vec3(.57,.66,.76)*exp(-abs(u+.31)*19.)+vec3(.25,.5,.62)*exp(-abs(u+.13)*65.);
+ c+=vec3(.89,.92,.93)*pow(abs(sin(u*6.+.55)),44.);
+ float grooves=v.y*150.;
+ c*=.84+.16*smoothstep(.0,.23,abs(fract(grooves)-.5));
+ c+=.32*pow(.5+.5*cos(40.*v.x-time*1.6+8.*v.y),11.);
+ c+=.32*exp(-abs(v.y-.5)*10.);
+ gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)*.03,1.);
 }`;
 export function renderModel(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -153,41 +80,29 @@ export function renderModel(
   backdrop.frustumCulled = false;
   backdrop.renderOrder = -4;
   scene.add(backdrop);
-  const ground = new Mesh(
-    valley(),
-    new ShaderMaterial({
-      uniforms,
-      vertexShader: `varying vec3 world,n;void main(){world=position;n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-      fragmentShader: earth,
-    }),
-  );
-  scene.add(ground);
   const path =
     header +
     `
+uniform float aspect;
 vec3 stream(float t,float lane){
- float d=1.57*pow(41.,t);
- float w=sin(t*11.-1.65+mode*.62+time*.09);
- float amplitude=.36*exp(-3.7*t);
- float offset=amplitude*w;
- float spread=(.32+.10*sin(14.*t+time*.24))*exp(-2.65*t);
- float x=d*(offset+lane*spread);
- float y=-.97+.105*sin(t*16.+lane*5.+time*.36)+lane*.2;
- return vec3(x,y,-d);
+ float k=(t-.5)*2.;
+ float theta=4.7*k+.56*sin(time*.42+mode*2.+k*3.)+aim.x*1.3+mode;
+ float a=theta+lane*1.16;
+ float x=k*3.8*aspect;
+ float y=-.96+.45*sin(theta*.89+.54)+.36*k*k+aim.y*.36;
+ return vec3(x,y+lane*1.66*cos(a)+.083*sin(27.*lane+theta),-5.+lane*1.52*sin(a)+.43*cos(theta));
 }`;
   const flow = new Mesh(
-    new PlaneGeometry(1, 1, 360, 54),
+    new PlaneGeometry(1, 1, 400, 210),
     new ShaderMaterial({
       uniforms,
       side: DoubleSide,
-      transparent: true,
-      blending: AdditiveBlending,
-      depthWrite: false,
+
       vertexShader:
         path +
         `
 varying vec2 v;
-void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*vec4(stream(uv.x,uv.y-.5),1.);}`,
+varying vec3 point;void main(){v=uv;point=stream(uv.x,uv.y-.5);gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}`,
       fragmentShader: ribbon,
     }),
   );
@@ -197,7 +112,7 @@ void main(){v=uv;gl_Position=projectionMatrix*viewMatrix*vec4(stream(uv.x,uv.y-.
   seeds.setAttribute(
     "position",
     new Float32BufferAttribute(
-      Float32Array.from({ length: 25000 * 3 }, () => Math.random()),
+      Float32Array.from({ length: 6800 * 3 }, () => Math.random()),
       3,
     ),
   );
@@ -258,7 +173,7 @@ void main(){
       a.y * 0.16,
       -t * 1.18,
     );
-    camera.rotation.set(0.13 - 0.12 * t, 0.04 * a.x, 0.012 * a.x);
+    camera.rotation.set(0.012 - 0.12 * t, 0.04 * a.x, 0.012 * a.x);
     renderer.render(scene, camera);
     if (first) {
       ready();
@@ -269,7 +184,7 @@ void main(){
   return (m: Command) => {
     if (m.type === "dispose") {
       cancelAnimationFrame(frame);
-      for (const part of [flow, sparks, ground, backdrop]) {
+      for (const part of [flow, sparks, backdrop]) {
         part.geometry.dispose();
         part.material.dispose();
       }

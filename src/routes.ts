@@ -2,7 +2,7 @@ import { pages } from "./content";
 export const hubs: Record<string, string> = {
   services: "Services",
   industries: "Industries",
-  work: "System examples",
+  work: "Engineering portfolio",
   insights: "Engineering insights",
 };
 export const titles: Record<string, string> = {

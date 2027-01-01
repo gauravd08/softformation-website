@@ -197,8 +197,14 @@ footer .grid a {
     url(/crossing.webp) center 65% / cover;
 }
 [data-filter="Tracking"] .rows a:not([href$="vehicle-location"]),
-[data-filter="Automation"] .rows a:not([href$="request-routing"]),
-[data-filter="Content"] .rows a:not([href$="content-studio"]) {
+[data-filter="Automation"]
+  .rows
+  a:not([href$="request-routing"]):not([href$="hub"]):not(
+    [href$="department-platform"]
+  ),
+[data-filter="Content"]
+  .rows
+  a:not([href$="content-studio"]):not([href$="publishing"]) {
   display: none;
 }
 @media (max-width: 760px) {

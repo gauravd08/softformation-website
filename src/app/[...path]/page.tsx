@@ -1,3 +1,4 @@
+import Network from "@/network";
 import Print from "@/print";
 import Image from "next/image";
 import { Filter } from "@/controls";
@@ -70,8 +71,8 @@ export default async function Detail({ params }: Props) {
         </div>
         {path[0] === "work" && (
           <p>
-            Design examples using sample scenarios. No client data or measured
-            client results are shown.
+            Project stages are listed individually. Demonstrations use sample
+            data. No measured client results are shown.
           </p>
         )}
         {hubs[key] && (
@@ -135,14 +136,19 @@ export default async function Detail({ params }: Props) {
         )}
         {key === "cookies" && <Preferences />}
       </div>
+      {key === "work/department-platform" && <Network />}
       {["work/request-routing", "services/ai-agents"].includes(key) && (
         <Workflow />
       )}
       {["work/content-studio", "services/ai-content"].includes(key) && (
         <Voice />
       )}
-      {key === "services/iot-development" && <Transit />}
-      {key === "services/digital-experiences" && <Product />}
+      {["services/iot-development", "work/vehicle-location"].includes(key) && (
+        <Transit />
+      )}
+      {["services/digital-experiences", "work/tag"].includes(key) && (
+        <Product />
+      )}
     </>
   );
 }

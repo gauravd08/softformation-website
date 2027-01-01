@@ -113,13 +113,13 @@ export function Systems() {
       <div className="chapterText">
         <span className="tag">05　/　Product engineering</span>
         <h2>
-          From API
+          From app
           <br />
           <em>to audit log.</em>
         </h2>
         <p>
-          Follow an approved order change across a multi-tenant platform. We
-          build the application, connect the services and run the cloud
+          Follow a change from a mobile order screen to the web console. We
+          build the tenant permissions, connect the APIs and run the cloud
           infrastructure behind them.
         </p>
         <Link href="/services/saas-development" className="under">
@@ -204,6 +204,105 @@ export function Systems() {
           <button className="pill" onClick={() => set((step + 1) % 4)}>
             {step === 3 ? "Restart" : "Next step"} <ArrowRight size={17} />
           </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const pipeline = [
+  [
+    "Build",
+    "Package the web app and worker in separate container images. Tag both with the commit that produced them.",
+  ],
+  [
+    "Test",
+    "Run migrations against a disposable database and check that two tenants can’t read each other’s orders.",
+  ],
+  [
+    "Canary",
+    "Send a small share of requests to the new version. Watch latency, failed orders and the queue backlog.",
+  ],
+  [
+    "Promote",
+    "Route traffic to the new containers and drain the old workers. Keep the previous image available for rollback.",
+  ],
+  [
+    "Roll back",
+    "A failed health check restores traffic to the prior version. In-flight jobs keep their original identifiers.",
+  ],
+];
+export function Cloud() {
+  const [phase, set] = useState(0);
+  return (
+    <section id="delivery" className="chapter reverse">
+      <div className="chapterText">
+        <span className="tag">Cloud &amp; DevOps　 /　 CI/CD simulation</span>
+        <h2>
+          Ship in <em>stages.</em>
+        </h2>
+        <p>
+          Try a release with live orders in the queue. Choose what happens when
+          the first containers start taking traffic.
+        </p>
+        <Link className="under" href="/services/cloud-devops">
+          Cloud engineering <ArrowRight />
+        </Link>
+      </div>
+      <div className="demo">
+        <svg
+          viewBox="0 0 600 280"
+          role="img"
+          aria-label={pipeline[phase][0] + " release diagram"}
+        >
+          <text x="18" y="140" fill="white">
+            HTTPS
+          </text>
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const fresh = phase === 3 || (phase === 2 && i === 0);
+            const y = 28 + i * 44;
+            return (
+              <g key={i}>
+                <path
+                  d={`M93 135 C205 135 178 ${y} 286 ${y}H476`}
+                  stroke={fresh ? "#ffba81" : "#59c4ff"}
+                  strokeWidth="2"
+                  fill="none"
+                  className="deliveryLine"
+                  style={{ animationDelay: -i * 0.24 + "s" }}
+                />
+                <rect
+                  x="283"
+                  y={y - 16}
+                  width="122"
+                  height="32"
+                  rx="5"
+                  fill={fresh ? "#ffc996" : "#94e6ff"}
+                />
+                <text x="297" y={y + 5} fill="#051525">
+                  {i % 2 ? "Worker" : "Web API"}　{fresh ? "v2" : "v1"}
+                </text>
+                <text x="480" y={y + 5} fill="white">
+                  {i % 2 ? "Queue" : "Orders"}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <small>
+          0{phase + 1}　/　{pipeline[phase][0]}
+        </small>
+        <p aria-live="polite">{pipeline[phase][1]}</p>
+        <div className="flex gap-4 mt-4">
+          <button
+            className="pill"
+            onClick={() => set(phase >= 3 ? 0 : phase + 1)}
+          >
+            {phase >= 3 ? "Reset release" : pipeline[phase + 1][0]}
+          </button>
+          {phase === 2 && (
+            <button onClick={() => set(4)}>Fail health check</button>
+          )}
         </div>
       </div>
     </section>

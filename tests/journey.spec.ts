@@ -32,3 +32,36 @@ test("hands-on examples and scroll-linked camera", async ({ page }) => {
   await expect(page.locator("#systems")).toContainText("Record the outcome");
   expect(errors).toEqual([]);
 });
+test("agent handoffs stop at approval and release can roll back", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const network = page.locator("#network");
+  await network.scrollIntoViewIfNeeded();
+  await expect(network.locator("[data-lit]")).toBeVisible({ timeout: 15000 });
+  const canvas = network.locator("canvas");
+  const before = await canvas.screenshot();
+  await canvas.press("ArrowRight");
+  await expect
+    .poll(async () => before.equals(await canvas.screenshot()))
+    .toBe(false);
+  await network.getByText("Legal", { exact: true }).click();
+  await expect(network).toContainText("compliance review");
+  await network.getByText("Run campaign").click();
+  for (const stage of [
+    "Research finds",
+    "Marketing chooses",
+    "Content drafts",
+    "Human approval",
+  ]) {
+    await network.getByText("Next handoff").click();
+    await expect(network).toContainText(stage);
+  }
+  await network.getByText("Approve draft").click();
+  await expect(network).toContainText("Nothing was published");
+  const cloud = page.locator("#delivery");
+  for (const name of ["Test", "Canary", "Fail health check"])
+    await cloud.getByRole("button", { name, exact: true }).click();
+  await expect(cloud).toContainText("restores traffic");
+});

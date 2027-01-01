@@ -94,12 +94,12 @@ test("work filters, menu dismissal and cookie preference", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Current preference · All")).toBeVisible();
 });
-test("reduced motion and terrain controls", async ({ page }) => {
+test("reduced motion and ribbon controls", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await expect(page.getByLabel("Play motion")).toBeVisible();
-  const art = page.locator("canvas");
+  const art = page.locator(".artifact canvas");
   const before = await art.screenshot();
   await page.getByLabel("Next form").click();
   await expect(
@@ -118,7 +118,7 @@ test("WebGL scene draws a persistent mesh and responds to the keyboard", async (
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const canvas = page.locator("canvas[data-rendered]");
+  const canvas = page.locator(".artifact canvas[data-rendered]");
   await expect(canvas).toBeVisible();
   const snapshot = () =>
     canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL().length);
@@ -148,7 +148,7 @@ test("content stays accessible without WebGL", async ({ page }) => {
 test("animated scene responds to steering after pausing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const canvas = page.locator("canvas[data-rendered]");
+  const canvas = page.locator(".artifact canvas[data-rendered]");
   await expect(canvas).toBeVisible();
   await page.getByLabel("Pause motion").click();
   await page.waitForTimeout(450);

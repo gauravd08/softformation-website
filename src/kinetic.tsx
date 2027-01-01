@@ -13,7 +13,7 @@ const works = [
   [
     "Intelligence",
     "AI agents",
-    "We engineer AI agents, connected products and the software that puts them to work.",
+    "One engineering team for web, mobile, SaaS and the AI agents that connect them.",
     "ai-agents",
   ],
   [
@@ -83,7 +83,7 @@ export default function Kinetic() {
           hidden={failed}
           ref={ref}
           tabIndex={0}
-          aria-label="3D landscape. Drag or use left and right arrows to steer."
+          aria-label="3D ribbon. Drag or use left and right arrows to steer."
           onKeyDown={(e) => {
             if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
               e.preventDefault();
@@ -98,7 +98,7 @@ export default function Kinetic() {
           <i /> AI &amp; product engineering
         </div>
         <h1>
-          <span>Intelligence</span> <em>in motion.</em>
+          <span>We build software.</span> <em>And the AI behind it.</em>
         </h1>
         <Link className="pill" href="/work">
           Explore projects <ArrowUpRight size={18} />
