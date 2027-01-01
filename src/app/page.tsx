@@ -5,7 +5,11 @@ import Kinetic from "@/kinetic";
 import Workflow from "@/workflow";
 import { group } from "@/content";
 import { List } from "@/list";
-export const metadata = { alternates: { canonical: "/" } };
+import { discovery } from "@/discovery";
+export const metadata = {
+  ...discovery(""),
+  title: { absolute: discovery("").title },
+};
 const areas = [
   [
     "01",
