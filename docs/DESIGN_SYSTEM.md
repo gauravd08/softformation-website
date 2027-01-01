@@ -20,3 +20,9 @@ The live [Lusion](https://lusion.co/) canvas remained black. [Active Theory](htt
 [Framer](https://www.framer.com/) loaded in the browser but screenshot capture timed out. Its motion could not be evaluated reliably.
 
 The neural scene starts a simulated brief on entry for motion-enabled visitors. Select a department to interrupt and explore. Reduced-motion visitors advance handoffs manually. Approval is always explicit. The mobile layout places controls beneath the model to preserve touch targets. The deployment simulator demonstrates a canary release and a reversible failure without touching any infrastructure.
+
+## Internal pages
+
+Each engineering topic has an illustration in a shared atlas. The images are generated editorial art for illustration only. The service directory changes the image on keyboard focus or pointer entry. Smaller screens keep the text index and remove the sticky preview. Work entries show the delivery stage before the project name. Six projects include an interactive three-step explanation. Policy pages keep a single reading column.
+
+See the [service index](services.webp), [portfolio](portfolio.webp) and [bilingual publishing case](publishing.webp).

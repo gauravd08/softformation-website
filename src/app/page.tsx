@@ -1,3 +1,4 @@
+import Print from "@/print";
 import Network from "@/network";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -84,82 +85,13 @@ export default function Home() {
               </span>
             </div>
             <div className="plate" aria-hidden="true">
-              {i === 4 && (
-                <div className="press">
-                  <hr />
-                  <small>English　　 Français</small>
-                </div>
-              )}
-              {i === 1 && (
-                <svg viewBox="0 0 580 300">
-                  {["EN", "NL"].map((language, j) => (
-                    <g
-                      key={language}
-                      transform={
-                        j
-                          ? "translate(294 20) rotate(8 80 126)"
-                          : "translate(146 28) rotate(-9 80 126)"
-                      }
-                    >
-                      <rect
-                        width="155"
-                        height="246"
-                        rx="9"
-                        fill={j ? "#a4eef4" : "#0d2947"}
-                        stroke="#82cfea"
-                      />
-                      <g fill={j ? "#093754" : "#c7feff"}>
-                        <text x="15" y="33" fontSize="12" letterSpacing="2">
-                          0{j + 1} / CUT
-                        </text>
-                        <text
-                          x="16"
-                          y="133"
-                          fontSize="97"
-                          style={{
-                            fontFamily: "var(--serif)",
-                            fontStyle: "italic",
-                          }}
-                        >
-                          {language}
-                        </text>
-                        {Array.from({ length: 39 }, (_, x) => {
-                          const h =
-                            Math.abs(
-                              Math.cos(x * 0.37 + j) * Math.sin(x * 0.52),
-                            ) *
-                              32 +
-                            3;
-                          return (
-                            <rect
-                              key={x}
-                              width="1.7"
-                              height={h * 2}
-                              x={x * 3.3 + 15}
-                              y={195 - h}
-                            />
-                          );
-                        })}
-                      </g>
-                    </g>
-                  ))}
-                </svg>
-              )}
-              {i === 2 && (
-                <svg viewBox="0 0 580 300">
-                  {Array.from({ length: 64 }, (_, n) => (
-                    <path
-                      key={n}
-                      d={`M-5 ${120 + n * 2} C160 ${n * 6 - 90} 180 ${400 - 5 * n} 297 150 S450 ${n * 5} 600 134`}
-                      stroke={n % 6 === 0 ? "#cdfaff" : "#2389c0"}
-                      fill="none"
-                    />
-                  ))}
-                </svg>
-              )}
+              {i !== 0 && <Print slug={"work/" + path} />}
             </div>
           </Link>
         ))}
+        <Link href="/work" className="pill">
+          All projects <ArrowUpRight />
+        </Link>
       </section>
       <section className="studio wrap" id="about">
         <span className="tag">07　/　Working with Softformation</span>

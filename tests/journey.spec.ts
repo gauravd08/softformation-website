@@ -69,3 +69,20 @@ test("agent handoffs stop at approval and release can roll back", async ({
     await cloud.getByRole("button", { name, exact: true }).click();
   await expect(cloud).toContainText("restores traffic");
 });
+test("portfolio narrative, service focus and contact topic", async ({
+  page,
+}) => {
+  await page.goto("/work");
+  await page.getByRole("button", { name: "Content", exact: true }).click();
+  await expect(page.locator(".rows a:visible")).toHaveCount(2);
+  await page.locator('.rows a[href="/work/publishing"]').click();
+  await page.locator(".sequence button").nth(1).click();
+  await expect(page.locator(".sequence p")).toContainText("Azure AI");
+  await page.getByRole("link", { name: "Discuss this with us" }).click();
+  await expect(page.locator("[name=topic]")).toHaveValue(
+    "One newsroom, two languages",
+  );
+  await page.goto("/services");
+  await page.locator('.rows a[href="/services/cloud-devops"]').focus();
+  await expect(page.locator(".directory aside .tile2")).toBeVisible();
+});

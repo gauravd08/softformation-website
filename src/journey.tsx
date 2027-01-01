@@ -13,87 +13,95 @@ export function Journey() {
       dispose();
     }
     prefers.addEventListener("change", stop);
-    Promise.all([
-      import("gsap"),
-      import("gsap/ScrollTrigger"),
-      import("lenis"),
-    ]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
-      if (ended) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const smooth = matchMedia("(pointer:fine)").matches
-        ? new Lenis({ autoRaf: true, anchors: true, lerp: 0.16 })
-        : null;
-      smooth?.on("scroll", ScrollTrigger.update);
-      const context = gsap.context(() => {
-        gsap.from(".marquee h1 em", {
-          clipPath: "inset(0 100% 0 0)",
-          duration: 1.05,
-          ease: "power3.out",
-        });
-        gsap.to(".marquee", {
-          yPercent: -52,
-          scale: 1.2,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#hero",
-            start: "top top",
-            end: "65% top",
-            scrub: true,
-          },
-        });
-        gsap.fromTo(
-          ".thread path.trace",
-          { strokeDashoffset: 1 },
-          {
-            strokeDashoffset: 0,
+    const compact = matchMedia("(max-width:760px)").matches;
+    function start() {
+      Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        import("lenis"),
+      ]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
+        if (ended) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const smooth = matchMedia("(pointer:fine)").matches
+          ? new Lenis({ autoRaf: true, anchors: true, lerp: 0.16 })
+          : null;
+        smooth?.on("scroll", ScrollTrigger.update);
+        const context = gsap.context(() => {
+          if (!compact)
+            gsap.from(".marquee h1 em", {
+              clipPath: "inset(0 100% 0 0)",
+              duration: 1.05,
+              ease: "power3.out",
+            });
+          gsap.to(".marquee", {
+            yPercent: -52,
+            scale: 1.2,
+            opacity: 0,
             ease: "none",
             scrollTrigger: {
-              trigger: "#services",
-              start: "top 74%",
-              end: "bottom 50%",
+              trigger: "#hero",
+              start: "top top",
+              end: "65% top",
               scrub: true,
             },
-          },
-        );
-        gsap.utils.toArray<HTMLElement>(".chapter").forEach((el) => {
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: el,
-              start: "top 96%",
-              end: "center 57%",
-              scrub: 0.42,
-            },
           });
-          timeline
-            .from(
-              el.querySelector("h2 em"),
-              {
-                yPercent: 55,
-                rotation: 5,
-                clipPath: "inset(0 0 100% 0)",
-                ease: "power2.out",
+          gsap.fromTo(
+            ".thread path.trace",
+            { strokeDashoffset: 1 },
+            {
+              strokeDashoffset: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#services",
+                start: "top 74%",
+                end: "bottom 50%",
+                scrub: true,
               },
-              0,
-            )
-            .from(
-              el.querySelector(".demo"),
-              {
-                y: 64,
-                rotateY: el.classList.contains("reverse") ? -14 : 14,
-                scale: 0.92,
-                ease: "power2.out",
+            },
+          );
+          gsap.utils.toArray<HTMLElement>(".chapter").forEach((el) => {
+            const timeline = gsap.timeline({
+              scrollTrigger: {
+                trigger: el,
+                start: "top 96%",
+                end: "center 57%",
+                scrub: 0.42,
               },
-              0,
-            );
+            });
+            timeline
+              .from(
+                el.querySelector("h2 em"),
+                {
+                  yPercent: 55,
+                  rotation: 5,
+                  clipPath: "inset(0 0 100% 0)",
+                  ease: "power2.out",
+                },
+                0,
+              )
+              .from(
+                el.querySelector(".demo"),
+                {
+                  y: 64,
+                  rotateY: el.classList.contains("reverse") ? -14 : 14,
+                  scale: 0.92,
+                  ease: "power2.out",
+                },
+                0,
+              );
+          });
         });
+        dispose = () => {
+          context.revert();
+          smooth?.destroy();
+        };
       });
-      dispose = () => {
-        context.revert();
-        smooth?.destroy();
-      };
-    });
+    }
+    if (compact && scrollY === 0)
+      window.addEventListener("scroll", start, { once: true, passive: true });
+    else start();
     return () => {
+      window.removeEventListener("scroll", start);
       prefers.removeEventListener("change", stop);
       stop();
     };

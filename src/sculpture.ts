@@ -50,11 +50,17 @@ export async function prepare(
       scroll: Math.min(1, scrollY / innerHeight),
       height: Math.min(
         1400,
-        Math.round(canvas.clientHeight * Math.min(1.35, devicePixelRatio)),
+        Math.round(
+          canvas.clientHeight *
+            Math.min(canvas.clientWidth < 700 ? 1 : 1.35, devicePixelRatio),
+        ),
       ),
       side: Math.min(
         1920,
-        Math.round(canvas.clientWidth * Math.min(1.35, devicePixelRatio)),
+        Math.round(
+          canvas.clientWidth *
+            Math.min(canvas.clientWidth < 700 ? 1 : 1.35, devicePixelRatio),
+        ),
       ),
     });
   }

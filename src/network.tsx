@@ -112,6 +112,7 @@ export default function Network() {
       ([e]) => {
         if (!e.isIntersecting) return;
         observer.disconnect();
+        startTimeline();
         import("./portrait")
           .then((m) => m.portrait(c, scene.current))
           .then((fn) => {
@@ -127,31 +128,33 @@ export default function Network() {
     observer.observe(c);
     const lost = () => fail(true);
     c.addEventListener("webglcontextlost", lost);
-    if (!media.matches)
-      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-        ([{ gsap }, { ScrollTrigger }]) => {
-          if (dead) return;
-          gsap.registerPlugin(ScrollTrigger);
-          const trigger = ScrollTrigger.create({
-            trigger: el,
-            start: "top bottom",
-            end: "top 4%",
-            onUpdate: ({ progress: p }) => {
-              if (media.matches) return;
-              scene.current.progress = p;
-              el.style.setProperty(
-                "--on",
-                String(Math.min(1, Math.max(0.18, (p - 0.48) * 2.4))),
-              );
-              if (p > 0.93 && !started) {
-                started = true;
-                set((old) => (old === -1 ? 0 : old));
-              }
-            },
-          });
-          kill = () => trigger.kill();
-        },
-      );
+    function startTimeline() {
+      if (!media.matches)
+        Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+          ([{ gsap }, { ScrollTrigger }]) => {
+            if (dead) return;
+            gsap.registerPlugin(ScrollTrigger);
+            const trigger = ScrollTrigger.create({
+              trigger: el,
+              start: "top bottom",
+              end: "top 4%",
+              onUpdate: ({ progress: p }) => {
+                if (media.matches) return;
+                scene.current.progress = p;
+                el.style.setProperty(
+                  "--on",
+                  String(Math.min(1, Math.max(0.18, (p - 0.48) * 2.4))),
+                );
+                if (p > 0.93 && !started) {
+                  started = true;
+                  set((old) => (old === -1 ? 0 : old));
+                }
+              },
+            });
+            kill = () => trigger.kill();
+          },
+        );
+    }
     return () => {
       dead = true;
       c.removeEventListener("webglcontextlost", lost);

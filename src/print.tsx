@@ -1,21 +1,27 @@
-// A different contour study for each route, generated once during static rendering.
+// Each region of the atlas is an illustration, never a customer screenshot.
+const subjects: [RegExp, number][] = [
+  [/vehicle-location|fleet-management|automotive|logistics/, 6],
+  [/department-platform|ai-agents|enterprise-ai/, 9],
+  [/iot-development|gps-and-ble|industries$|cloud-devops/, 2],
+  [/content-studio|ai-content|voice|hospitality/, 3],
+  [/publishing|media|insights$|knowledge|portal/, 4],
+  [/mobile|payments|commerce|web-development/, 5],
+  [/real-estate|about|engagement|consulting|contact/, 7],
+  [/digital-experiences|work\/tag/, 8],
+  [/saas|custom-software|tenants|technology|technologies|development|work$/, 1],
+];
 export default function Print({ slug }: { slug: string }) {
-  const code = Array.from(slug).reduce((s, c) => s + c.charCodeAt(0), 0);
+  const i = subjects.find(([pattern]) => pattern.test(slug))?.[1] ?? 0;
   return (
-    <svg className="print" viewBox="0 0 360 160" aria-hidden="true">
-      {Array.from({ length: 35 }, (_, i) => {
-        const d = Array.from({ length: 121 }, (_, j) => {
-          const u = j / 120,
-            t = u * Math.PI * (2 + (code % 4)) + i * 0.061;
-          const y =
-            80 +
-            (i - 17) * 1.55 +
-            Math.sin(t) * Math.sin(u * Math.PI) * 43 +
-            Math.cos(t * 2 + i * 0.12) * 8;
-          return (j ? "L" : "M") + j * 3 + " " + y.toFixed(1);
-        }).join(" ");
-        return <path d={d} key={i} />;
-      })}
-    </svg>
+    <span aria-hidden="true" className={"study tile" + i}>
+      <span
+        style={{
+          backgroundPosition:
+            i === 9
+              ? "center"
+              : (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
+        }}
+      />
+    </span>
   );
 }
