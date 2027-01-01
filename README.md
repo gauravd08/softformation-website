@@ -4,7 +4,7 @@ Use Node 24 and npm ci, then npm run dev. The preview defaults to noindex. Never
 
 ## Review
 
-See [desktop](docs/homepage.webp), [mobile](docs/mobile.jpg) and the [full-page captures](docs/VERIFICATION.md). Review the [deployment checklist](docs/DEPLOYMENT.md) before enabling sending or public indexing. Set INQUIRY_ORIGIN to the exact browser origin for local form tests.
+See [neural portrait](docs/intelligence.webp), [vehicle tracking](docs/vehicle.webp), [desktop](docs/homepage.webp), [mobile](docs/mobile.jpg) and the [full-page captures](docs/VERIFICATION.md). Review the [deployment checklist](docs/DEPLOYMENT.md) before enabling sending or public indexing. Set INQUIRY_ORIGIN to the exact browser origin for local form tests.
 
 Use npx playwright install chromium once. Run npm run lint, npm run typecheck, npm run build and npm test. The tests start a local server with email disabled. Use a clean build with SITE_PUBLIC unset.
 

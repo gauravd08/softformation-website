@@ -1,14 +1,10 @@
 import * as T from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 export async function portrait(
   canvas: HTMLCanvasElement,
   state: { progress: number; angle: number; active: number; still: boolean },
 ) {
-  const { scene: head } = await new GLTFLoader()
-    .setMeshoptDecoder(MeshoptDecoder)
-    .loadAsync("/portrait.glb");
+  const head = new T.Group();
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -23,34 +19,38 @@ export async function portrait(
     reveal = { value: 1 },
     zone = { value: 0 };
   const uniforms = { clock, reveal, zone };
-  const shell = new T.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    vertexShader: `
- varying vec3 n,p;
- void main(){n=normalize(normalMatrix*normal);p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `
- varying vec3 n,p;uniform float clock,reveal;
+  const art = await new T.TextureLoader().loadAsync("/mind.webp");
+  // A fixed photographic surface dissolves into independently rotating neural geometry.
+  const exposure = { value: 0 };
+  const face = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: {
+        ...uniforms,
+        art: { value: art },
+        exposure,
+        aspect: { value: 1 },
+      },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `uniform float aspect; varying vec2 v;void main(){v=uv;gl_Position=vec4(position.x/aspect,position.y,0.,1.);}`,
+      fragmentShader: `uniform sampler2D art; uniform float clock,zone,exposure;varying vec2 v;
  void main(){
- vec3 N=normalize(n),V=normalize(cameraPosition-p);
- float rim=pow(1.-max(0.,dot(N,V)),2.);
- vec3 R=reflect(-V,N);
- float band=pow(max(0.,dot(R,normalize(vec3(-.55,.4,.8)))),12.);
- float strip=exp(-abs(R.x+.7)*23.)+.6*exp(-abs(R.y-.69)*16.);
- float sheet=max(0.,dot(N,normalize(vec3(.83,.45,-.2))));
- float scan=pow(.5+.5*cos(310.*p.y+clock*1.4),8.);
- vec3 col=vec3(.02,.1,.21)+vec3(.06,.54,.79)*(sheet+.14*scan)+vec3(.28,.68,.92)*band+vec3(.58,.91,1.)*(strip*.57+rim*1.48);
- float opacity=mix(.96,.24,smoothstep(.04,.38,p.y)*reveal);
- gl_FragColor=vec4(col,smoothstep(-2.,-1.15,p.y)*min(1.,opacity+rim));
+ vec3 rgb=texture2D(art,v).rgb;
+ float phase=length(v-vec2(.60,.79))*28.-clock*2.9+zone;
+ float pulse=pow(.5+.5*sin(phase),5.);
+ float wire=smoothstep(.095,.33,rgb.r-rgb.b);
+ rgb+=vec3(.56,.24,.04)*wire*pulse;
+ rgb+=vec3(.05,.12,.16)*rgb.b*pow(max(0.,cos(12.*v.y-clock*1.35)),10.);
+ gl_FragColor=vec4(rgb,(1.-exposure)*smoothstep(.008,.058,max(max(rgb.r,rgb.b),rgb.g)));
  }`,
-  });
-  head.traverse((m) => {
-    if (m instanceof T.Mesh) {
-      m.geometry.computeVertexNormals();
-      m.material.dispose();
-      m.material = shell;
-    }
-  });
+    }),
+  );
+  face.frustumCulled = false;
+  face.renderOrder = 2;
+  scene.add(face);
+
   // Fold two hemispheres around a central fissure. Sample the same surface for axon endpoints.
   let seed = 19;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -102,7 +102,7 @@ export async function portrait(
  float wave=sin(clock*2.7+p.z*7.+p.x*6.+zone);
  float spark=pow(max(0.,wave),12.);
  float charge=pow(max(0.,cos(6.283*pulse.x-clock*4.+pulse.y)),22.);
- p.y+=.01*wave+(1.-reveal)*.32*sin(pulse.x*811.);
+ p.y+=.01*wave+(1.-min(1.,reveal))*.052*sin(pulse.x*811.);
  vec4 v=modelViewMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*v;
  gl_PointSize=(pulse.z>.5?1.4+charge*3.2:1.+pulse.x*1.6+spark)*5./-v.z;
@@ -126,7 +126,7 @@ export async function portrait(
       Math.min(devicePixelRatio, w < 480 ? 1.35 : 1.6, 900 / h),
     );
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.aspect = face.material.uniforms.aspect.value = w / h;
     camera.updateProjectionMatrix();
     dirty = true;
   });
@@ -148,10 +148,18 @@ export async function portrait(
     );
     head.rotation.set(
       -0.085,
-      -0.94 + state.angle + 0.42 * (1 - t) + 0.09 * Math.sin(clock.value * 0.5),
+      -1.62 + state.angle + 0.42 * (1 - t) + 0.09 * Math.sin(clock.value * 0.5),
       0.016,
     );
-    reveal.value = Math.min(1, Math.max(0, (t - 0.16) * 1.65));
+    const target = Math.min(1, Math.abs(state.angle) * 3.9);
+    exposure.value += (target - exposure.value) * (state.still ? 1 : 0.14);
+    brain.scale.setScalar(0.86 + exposure.value * 0.89);
+    brain.position.set(
+      0.12 * (1 - exposure.value),
+      -0.018 - exposure.value * 1.28,
+      0,
+    );
+    reveal.value = (0.12 + 1.58 * exposure.value) * t;
     zone.value = state.active;
     renderer.render(scene, camera);
     canvas.dataset.lit = "true";
@@ -173,7 +181,9 @@ export async function portrait(
     });
     geo.dispose();
     neural.dispose();
-    shell.dispose();
+    art.dispose();
+    face.geometry.dispose();
+    face.material.dispose();
     renderer.dispose();
   };
 }

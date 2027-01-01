@@ -9,7 +9,6 @@ import {
   BufferGeometry,
   Float32BufferAttribute,
   Points,
-  DoubleSide,
   AdditiveBlending,
 } from "three";
 import type { Command } from "./sculpture";
@@ -23,30 +22,48 @@ const sky =
   header +
   `
 varying vec2 v;
+uniform float aspect;
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float clouds(vec2 p){
+ float n=0.,a=.52;
+ for(int i=0;i<7;i++){n+=noise(p)*a;p=mat2(1.72,1.16,-1.16,1.72)*p+17.;a*=.51;}
+ return n;
+}
 void main(){
- vec3 col=mix(vec3(.47,.73,.88),vec3(.954,.977,.99),smoothstep(.22,.95,v.y));
- col+=.15*exp(-6.*length(v-vec2(.32,.56)));
+ float radius=max(.63,aspect*1.05);
+ vec2 p=vec2((v.x-.5)*aspect,v.y-.358+radius-travel*.23-aim.y*.046);
+ p.x+=.09*aim.x;
+ float dist=length(p)-radius;
+ float x=atan(p.x,p.y)*radius;
+ float sun=x-.14*sin(time*.3+mode*2.)-.26*aim.x;
+ float d=length(vec2(sun,dist));
+ float hot=exp(-abs(sun)*6.);
+ vec3 cold=vec3(.075,.46,1.);
+ vec3 light=mix(cold,vec3(1.,.446,.17),smoothstep(.14,.69,hot));
+ vec3 col=vec3(.009,.021,.043);
+ vec2 grid=p*125.;
+ float star=hash(floor(grid));
+ col+=smoothstep(.972,1.,star)*exp(-length(fract(grid)-.5)*9.)*(.8+.2*sin(time+star*800.));
+ col+=cold*.18*exp(-abs(dist)*5.);
+ if(dist<0.){
+ float z=sqrt(max(0.,radius*radius-dot(p,p)));
+ vec2 uv=vec2(x+time*.009+aim.x*.15+mode*.31,z);
+ float terrain=clouds(uv*12.);
+ float mist=clouds(uv*21.+terrain*2.+vec2(time*.013,0.));
+ float fog=smoothstep(.44,.78,mist);
+ float city=smoothstep(.64,.9,noise(uv*480.))*smoothstep(.49,.72,terrain)*(1.-smoothstep(.4,.63,mist));
+ col=vec3(.006,.019,.04)+vec3(.2,.36,.49)*fog*(.29+hot)*exp(7.*dist);
+ col+=vec3(1.,.59,.24)*city*.95;
+ col+=light*(.24+.77*fog)*exp(25.*dist);
+ }
+ col+=light*(.55*exp(-abs(dist)*43.)+.82*exp(-abs(dist)*175.));
+ col+=vec3(.65,.85,1.)*exp(-abs(dist)*620.);
+ col+=vec3(1.,.49,.18)*(.83*exp(-d*10.)+1.9*exp(-d*45.));
+ col+=vec3(1.,.88,.76)*1.55*exp(-abs(dist)*380.-abs(sun)*9.);
  gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)*.025,1.);
-}`;
-const ribbon =
-  header +
-  `
-varying vec3 point;
-varying vec2 v;
-void main(){
- vec3 n=normalize(cross(dFdx(point),dFdy(point)));
- vec3 r=reflect(normalize(point-cameraPosition),n);
- float u=r.y*.76+r.x*.41+.13*sin(r.z*5.+time*.29)+.21*sin(v.y*19.+mode);
- vec3 c=mix(vec3(.009,.052,.138),vec3(.016,.32,.71),smoothstep(-.77,.16,u));
- c=mix(c,vec3(.35,.87,1.),smoothstep(.15,.55,u));
- c=mix(c,vec3(.94,.96,1.),smoothstep(.55,.83,u));
- c+=vec3(.57,.66,.76)*exp(-abs(u+.31)*19.)+vec3(.25,.5,.62)*exp(-abs(u+.13)*65.);
- c+=vec3(.89,.92,.93)*pow(abs(sin(u*6.+.55)),44.);
- float grooves=v.y*150.;
- c*=.84+.16*smoothstep(.0,.23,abs(fract(grooves)-.5));
- c+=.32*pow(.5+.5*cos(40.*v.x-time*1.6+8.*v.y),11.);
- c+=.32*exp(-abs(v.y-.5)*10.);
- gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)*.03,1.);
 }`;
 export function renderModel(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -80,63 +97,38 @@ export function renderModel(
   backdrop.frustumCulled = false;
   backdrop.renderOrder = -4;
   scene.add(backdrop);
-  const path =
-    header +
-    `
-uniform float aspect;
-vec3 stream(float t,float lane){
- float k=(t-.5)*2.;
- float theta=4.7*k+.56*sin(time*.42+mode*2.+k*3.)+aim.x*1.3+mode;
- float a=theta+lane*1.16;
- float x=k*3.8*aspect;
- float y=-.96+.45*sin(theta*.89+.54)+.36*k*k+aim.y*.36;
- return vec3(x,y+lane*1.66*cos(a)+.083*sin(27.*lane+theta),-5.+lane*1.52*sin(a)+.43*cos(theta));
-}`;
-  const flow = new Mesh(
-    new PlaneGeometry(1, 1, 400, 210),
-    new ShaderMaterial({
-      uniforms,
-      side: DoubleSide,
-
-      vertexShader:
-        path +
-        `
-varying vec2 v;
-varying vec3 point;void main(){v=uv;point=stream(uv.x,uv.y-.5);gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}`,
-      fragmentShader: ribbon,
-    }),
-  );
-  flow.frustumCulled = false;
-  scene.add(flow);
-  const seeds = new BufferGeometry();
-  seeds.setAttribute(
-    "position",
-    new Float32BufferAttribute(
-      Float32Array.from({ length: 6800 * 3 }, () => Math.random()),
-      3,
-    ),
-  );
+  // Great-circle relay arcs, projected into the same orbital frame as the planet.
+  const routes = new BufferGeometry(),
+    coords: number[] = [];
+  for (let j = 0; j < 24; j++)
+    for (let k = 0; k < 460; k++)
+      coords.push(k / 459, j / 24, Math.sin(j * 19.4));
+  routes.setAttribute("position", new Float32BufferAttribute(coords, 3));
   const sparks = new Points(
-    seeds,
+    routes,
     new ShaderMaterial({
       uniforms,
-      side: DoubleSide,
       transparent: true,
       blending: AdditiveBlending,
       depthWrite: false,
       vertexShader:
-        path +
+        header +
         `
-varying float strength;
-void main(){
- float t=fract(position.x+time*(.02+.022*position.y));
- vec3 p=stream(t,(position.y-.5)*1.35);
- p.y+=pow(position.z,5.)*.62*(.5+.5*sin(11.*t+position.y*52.+time*.7));
- gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
- gl_PointSize=1.+3.*position.z*exp(-4.*t);
- strength=.35+.65*position.y;
-}`,
-      fragmentShader: `varying float strength;void main(){gl_FragColor=vec4(.34,.88,1.,strength*(1.-smoothstep(.05,.5,length(gl_PointCoord-.5))));}`,
+ uniform float aspect;
+ varying float strength,glow;
+ void main(){
+ float t=position.x,j=position.y,r=max(.63,aspect*1.05);
+ float span=(.12+.28*fract(14.3*j))*min(aspect,1.6);
+ float x=position.z*.52*aspect+span*(t-.5)+.04*sin(time*.14+j*23.+mode)+aim.x*.06;
+ float y=.358-r+sqrt(max(0.,r*r-x*x))-.11+.20*fract(7.31*j)+(.03+.099*j)*sin(3.14159*t);
+ y+=travel*.23+aim.y*.046;
+ float phase=fract(time*(.057+.08*j)+j*13.3+mode*.1);
+ glow=exp(-abs(t-phase)*180.);
+ strength=sin(t*3.14159)*(.125+.9*glow);
+ gl_Position=vec4(2.*(x-.09*aim.x)/aspect,2.*y-1.,0.,1.);
+ gl_PointSize=1.1+glow*6.;
+ }`,
+      fragmentShader: `varying float strength,glow;void main(){gl_FragColor=vec4(mix(vec3(.34,.71,1.),vec3(1.,.79,.55),glow),strength*(1.-smoothstep(.1,.5,length(gl_PointCoord-.5))));}`,
     }),
   );
   sparks.frustumCulled = false;
@@ -184,7 +176,7 @@ void main(){
   return (m: Command) => {
     if (m.type === "dispose") {
       cancelAnimationFrame(frame);
-      for (const part of [flow, sparks, backdrop]) {
+      for (const part of [sparks, backdrop]) {
         part.geometry.dispose();
         part.material.dispose();
       }

@@ -83,7 +83,7 @@ export default function Kinetic() {
           hidden={failed}
           ref={ref}
           tabIndex={0}
-          aria-label="3D ribbon. Drag or use left and right arrows to steer."
+          aria-label="Orbital network. Drag or use left and right arrows to steer."
           onKeyDown={(e) => {
             if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
               e.preventDefault();

@@ -17,6 +17,10 @@ test("hands-on examples and scroll-linked camera", async ({ page }) => {
     .toBeLessThan(0.7);
   await press("Dutch");
   await expect(page.locator("[lang=nl]")).toContainText("vrijdag");
+  await page.locator("#tracking").scrollIntoViewIfNeeded();
+  await expect(page.locator("#tracking canvas[data-ready]")).toBeVisible({
+    timeout: 15000,
+  });
   await press("Drive inside");
   await press("Find the bay");
   await expect(page.locator("#tracking")).toContainText("Bay 3");

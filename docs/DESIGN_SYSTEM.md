@@ -1,14 +1,14 @@
 # Software and the AI behind it
 
-A reflective ribbon folds across a daylight stage. The same ice-blue light picks out the contours of the portrait in the next scene. The line continues through the service demonstrations and returns to the ribbon in the footer.
+A sunrise moves across a procedural planet. The cool atmosphere and warm horizon reappear in the optical fibres of the synthetic portrait and the lighting of the tracking bay.
 
 Manrope sets the primary voice. Instrument Serif italic emphasizes one phrase, and Geist Mono labels each interaction. All three fonts are local. The header uses the original SVG symbol with a high-contrast text wordmark. Ice white (#eaf6ff), pale cyan (#89edff) and deep blue (#030a11) carry through the article pages, forms and navigation.
 
 ## Interactions
 
-- Drag the ribbon or use horizontal arrow keys to steer. The selector changes the fold of the material and the service link. Use the pause button to stop continuous rendering. Static posters cover startup and unavailable WebGL.
+- Drag the horizon or use horizontal arrow keys to steer. The selector changes the position of the sun and the service link. Use the pause button to stop continuous rendering. Static posters cover startup and unavailable WebGL.
 - The order simulation requires a person to approve a change. The localization study switches sample captions and an illustrative waveform. It does not synthesize speech or use a real person's likeness.
-- The indoor tracking example follows a scripted route. The BLE device is a concept model. Its controls change material, rotation and the exploded view. The API diagram follows a single example write through four stages. All interactions are local.
+- The indoor tracking simulation uses a custom Three.js car, a mirrored floor and a tracking camera. The orbital and tracking scenes use local WebP fallbacks. The BLE device is a concept model. Its controls change material, rotation and the exploded view. The API diagram follows a single example write through four stages. All interactions are local.
 - Keep the hero, text and controls usable without animation. The narrow layout puts the copy ahead of the diagram. Do not put essential copy inside WebGL.
 
 ## Reference review

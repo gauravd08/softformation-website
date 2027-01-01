@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { motion, MotionConfig } from "motion/react";
+
 const words = [
   "Your order will arrive on Friday.",
   "Uw bestelling komt vrijdag aan.",
@@ -88,11 +88,49 @@ export function Voice() {
     </section>
   );
 }
-const route = [
-  [134, 331],
-  [377, 220],
-  [606, 300],
-];
+function Drive({ stop }: { stop: number }) {
+  const ref = useRef<HTMLCanvasElement>(null),
+    control = useRef({ stop });
+  useEffect(() => {
+    control.current.stop = stop;
+  }, [stop]);
+  useEffect(() => {
+    const canvas = ref.current!;
+    let dead = false,
+      dispose = () => {};
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        import("./garage")
+          .then((m) => {
+            if (!dead) dispose = m.drive(canvas, control.current);
+          })
+          .catch(() => (canvas.hidden = true));
+      },
+      { rootMargin: "160px" },
+    );
+    io.observe(canvas);
+    const lost = () => {
+      delete canvas.dataset.ready;
+      dispose();
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    return () => {
+      dead = true;
+      canvas.removeEventListener("webglcontextlost", lost);
+      io.disconnect();
+      dispose();
+    };
+  }, []);
+  return (
+    <canvas
+      ref={ref}
+      role="img"
+      aria-label="Vehicle moving from a city street through the entrance to bay three"
+    />
+  );
+}
 export function Transit() {
   const [stop, set] = useState(0);
   return (
@@ -114,50 +152,7 @@ export function Transit() {
         </Link>
       </div>
       <div className="demo">
-        <MotionConfig reducedMotion="user">
-          <svg
-            viewBox="0 0 800 520"
-            className="lot"
-            role="img"
-            aria-label="Simulated drive from an outdoor lot to an indoor workshop"
-          >
-            <defs>
-              <linearGradient id="panes" x2="0" y2="1">
-                <stop stopColor="#58dfff" stopOpacity=".36" />
-                <stop offset="1" stopColor="#2a89d6" stopOpacity=".02" />
-              </linearGradient>
-            </defs>
-            <g stroke="#4bb5d7" fill="none">
-              {Array.from({ length: 18 }, (_, i) => (
-                <g key={i} opacity=".22">
-                  <path
-                    d={`M${i * 23} ${321 - i * 11}l390 184M${i * 23} ${321 + i * 11}l390 -184`}
-                  />
-                </g>
-              ))}
-              <path d="M20 331L380 160L765 341L403 512Z" opacity=".46" />
-              <path
-                d="M380 160V45L766 225V341M380 45L220 121V235L380 160L766 341L609 416V299L220 121 M609 299L766 225M518 227V110L361 185V266M658 290V174L498 251V356"
-                fill="url(#panes)"
-              />
-              <path
-                d="M134 331L377 220L606 300"
-                stroke="#a8fcff"
-                strokeDasharray="5 7"
-                strokeWidth="3"
-              />
-            </g>
-            <text x="42" y="193">
-              GPS
-            </text>
-            <text x="544" y="82">
-              BLE gateway
-            </text>
-            <path d="M601 97v56" stroke="#98eeff" />
-            <circle cx="601" cy="157" r="6" fill="#acffff" />
-            <MotionCar stop={stop} />
-          </svg>
-        </MotionConfig>
+        <Drive stop={stop} />
         <div className="readout">
           <div aria-live="polite">
             <small>Position simulation　/　0{stop + 1}</small>
@@ -178,56 +173,5 @@ export function Transit() {
         </div>
       </div>
     </section>
-  );
-}
-function MotionCar({ stop }: { stop: number }) {
-  const [x, y] = route[stop];
-  return (
-    <motion.g
-      initial={false}
-      animate={{ x, y }}
-      transition={{ duration: 1.1, ease: "easeInOut" }}
-    >
-      {[31, 56, 85].map((r) => (
-        <ellipse
-          key={r}
-          rx={r}
-          ry={r * 0.48}
-          fill="#25ceff13"
-          stroke="#72efff"
-          strokeOpacity=".68"
-        />
-      ))}
-      <g transform={stop === 2 ? "scale(-1 1)" : undefined}>
-        <path
-          d="M-54 -7L-32 -25L-12 -43L13 -53L40 -44L54 -30L54 -15L-13 19L-54 1Z"
-          fill="#1777ab"
-          stroke="#cdfafa"
-          strokeWidth="2"
-        />
-        <path
-          d="M-54 -7L-15 9L5 -11L-32 -25Z M-12 -43L23 -28L40 -44L13 -53Z"
-          fill="#bffaff"
-        />
-        <path
-          d="M-30 -25L-12 -43L23 -28L5 -11Z M9 -10L26 -26L43 -36L50 -29Z"
-          fill="#061624"
-          stroke="#81ffff"
-        />
-        {[-1, 39].map((i) => (
-          <ellipse
-            key={i}
-            cx={i}
-            cy={11 - i * 0.5}
-            rx="7"
-            ry="11"
-            fill="#021114"
-            stroke="#85d4ff"
-          />
-        ))}
-      </g>
-      <path d="M0 -60V-125" stroke="#adffff" strokeDasharray="3 5" />
-      <circle r="9" cy="-125" fill="#acffff" />
-    </motion.g>
   );
 }

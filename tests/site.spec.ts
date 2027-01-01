@@ -94,7 +94,7 @@ test("work filters, menu dismissal and cookie preference", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Current preference · All")).toBeVisible();
 });
-test("reduced motion and ribbon controls", async ({ page }) => {
+test("reduced motion and orbital controls", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForLoadState("networkidle");

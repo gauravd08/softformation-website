@@ -176,11 +176,19 @@ export default function Network() {
         </h2>
         <div className="constellation">
           <div className="bust">
+            <button
+              className="scan"
+              onClick={() => {
+                scene.current.angle = scene.current.angle ? 0 : 1;
+              }}
+            >
+              Portrait ↔ Neural view
+            </button>
             {!failed && (
               <canvas
                 ref={ref}
                 tabIndex={0}
-                aria-label="Drag to turn the head or use the left and right arrows"
+                aria-label="Drag or use arrow keys to reveal and rotate the brain. Home restores the portrait."
                 onContextMenu={(e) => e.preventDefault()}
                 onPointerDown={(e) =>
                   e.currentTarget.setPointerCapture(e.pointerId)
@@ -190,6 +198,7 @@ export default function Network() {
                     scene.current.angle += e.movementX * 0.01;
                 }}
                 onKeyDown={(e) => {
+                  if (e.key === "Home") scene.current.angle = 0;
                   if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
                     e.preventDefault();
                     scene.current.angle += e.key === "ArrowLeft" ? -0.25 : 0.25;

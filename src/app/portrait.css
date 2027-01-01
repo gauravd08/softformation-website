@@ -281,9 +281,153 @@ body:has(.showroom) details nav a {
     grid-column: 2;
   }
 }
-.bust canvas:not([data-lit]) {visibility:hidden}
-@media(max-width:680px){
- .links{display:block;top:78vw;height:264px;left:39.3%;width:21.4%;mask-image:none}
- .links path:not(.transfer):not(.current){opacity:.24}
- .links .transfer{stroke-width:2px}
+.bust canvas:not([data-lit]) {
+  visibility: hidden;
+}
+@media (max-width: 680px) {
+  .links {
+    display: block;
+    top: 78vw;
+    height: 264px;
+    left: 39.3%;
+    width: 21.4%;
+    mask-image: none;
+  }
+  .links path:not(.transfer):not(.current) {
+    opacity: 0.24;
+  }
+  .links .transfer {
+    stroke-width: 2px;
+  }
+}
+body:has(.showroom) header,
+.marquee,
+.marquee em,
+.marquee .eyebrow {
+  color: #eff8ff;
+}
+body:has(.showroom) header :is(a, button):hover {
+  color: #ffb374;
+}
+body:has(.showroom) header .btn,
+.marquee .pill {
+  background: #e1f5ff;
+  color: #041222;
+}
+.marquee {
+  top: 16%;
+}
+.marquee h1 {
+  font-size: min(6.8vw, 10svh);
+  line-height: 1.02;
+  margin: 2vh auto 3.5vh;
+}
+.marquee em,
+.mind em,
+#tracking em {
+  font-family: var(--inter);
+  font-style: normal;
+  letter-spacing: -0.068em;
+  font-weight: 360;
+  font-size: 1em;
+  color: #b5c8de;
+}
+.marquee .eyebrow i {
+  background: #ffad71;
+  box-shadow: 0 0 13px #f80;
+}
+#network {
+  background:
+    radial-gradient(ellipse at 50% 38%, #13202c, transparent 52%), #030a11;
+}
+.scan {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 1;
+  color: #e1effa;
+  background: #040a11d9;
+  border: 1px solid #ffffff38;
+  border-radius: 30px;
+  padding: 9px 15px;
+  font: 11px var(--space);
+}
+.delegate[aria-pressed="true"] svg {
+  background: #ffb276;
+  box-shadow: 0 0 32px #f9803944;
+}
+.links .current {
+  stroke: #ffb276;
+}
+@media (max-width: 760px) {
+  .marquee h1 {
+    font-size: 9.7vw;
+    margin: 3vh auto;
+  }
+  .marquee {
+    top: 18%;
+  }
+}
+#tracking.chapter {
+  width: 100%;
+  display: block;
+  max-width: none;
+  min-height: 0;
+  padding: 6vh 0;
+  background: #030a11;
+  overflow: hidden;
+}
+#tracking .chapterText {
+  width: min(90%, 1350px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 57% 43%;
+  align-items: center;
+}
+#tracking .chapterText h2 {
+  grid-row: 2/4;
+  line-height: 0.97;
+}
+#tracking .chapterText .tag {
+  grid-column: 1/-1;
+}
+#tracking .demo {
+  width: 100%;
+  margin: 3vh auto 0;
+  background: url(/drive.webp) center/cover;
+}
+#tracking canvas {
+  display: block;
+  width: 100%;
+  height: clamp(480px, 66svh, 900px);
+  mask-image: linear-gradient(transparent, #000 12%, #000 78%, transparent);
+}
+#tracking .demo:has([data-ready]) {
+  background: #030a11;
+}
+#tracking .readout {
+  background: #030a11;
+  width: 100%;
+  padding: 18px 6vw;
+}
+@media (max-width: 760px) {
+  #tracking .chapterText {
+    display: block;
+  }
+  #tracking canvas {
+    height: 80vw;
+  }
+}
+#tracking canvas:not([data-ready]) {
+  visibility: hidden;
+}
+#tracking .demo {
+  background-color: #030a11;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+#tracking .demo:before {
+  display: none;
 }
